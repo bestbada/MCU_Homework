@@ -1,10 +1,10 @@
 ////////////////////////////////////////////////////////////
-// °úÁ¦¸í: HW3. RCC Á¦¾î
-// °úÁ¦°³¿ä: SW ÀÔ·Â¿¡ µû¶ó SYSCLK°¡ ´Þ¶óÁö¸ç, ´Þ¶óÁø SYSCLK¸¦ LCD¿Í LEDÀÇ ¿òÁ÷ÀÓÀ» ÅëÇØ È®ÀÎÇÔ
+// ê³¼ì œëª…: HW3. RCC ì œì–´
+// ê³¼ì œê°œìš”: SW ìž…ë ¥ì— ë”°ë¼ SYSCLKê°€ ë‹¬ë¼ì§€ë©°, ë‹¬ë¼ì§„ SYSCLKë¥¼ LCDì™€ LEDì˜ ì›€ì§ìž„ì„ í†µí•´ í™•ì¸í•¨
 // 
-// »ç¿ëÇÑ ÇÏµå¿þ¾î(±â´É): GPIO, RCC, GLCD
-// Á¦ÃâÀÏ: 2026. 5. 21
-// ÀÌ¸§: ÀÌÁÖÇö
+// ì‚¬ìš©í•œ í•˜ë“œì›¨ì–´(ê¸°ëŠ¥): GPIO, RCC, GLCD
+// ì œì¶œì¼: 2026. 5. 21
+// ì´ë¦„: ì´ì£¼í˜„
 ///////////////////////////////////////////////////////////////
 
 //**************************************************************************//
@@ -14,79 +14,79 @@
 //			FSMC_LCD_Init() in ILI3168B.c
 //	DisplayInitScreen();
 
-#include "stm32f4xx.h"		// stm32F4 ½Ã¸®Áî MCUÀÇ ÇÙ½ÉÀûÀÎ Hardware(Æ¯È÷ Register) Á¤ÀÇ ¹× ÃÊ±âÈ­ header file
-#include "GLCD.h"		// GLCD ÃÊ±âÈ­ ¹× ÁÖ¿ä ¶óÀÌºê·¯¸® ÇÔ¼ö ¼±¾ð
+#include "stm32f4xx.h"		// stm32F4 ì‹œë¦¬ì¦ˆ MCUì˜ í•µì‹¬ì ì¸ Hardware(íŠ¹ížˆ Register) ì •ì˜ ë° ì´ˆê¸°í™” header file
+#include "GLCD.h"		// GLCD ì´ˆê¸°í™” ë° ì£¼ìš” ë¼ì´ë¸ŒëŸ¬ë¦¬ í•¨ìˆ˜ ì„ ì–¸
 
-void _GPIO_Init(void);		// GPIO port ÃÊ±âÈ­ ·çÆ¾
-uint16_t KEY_Scan(void);	// Switch array(Key)Áß ¾î¶² switch°¡ ´­·È´ÂÁö ÆÄ¾ÇÇÏ¿© Ãâ·ÂÇÏ´Â ·çÆ¾
+void _GPIO_Init(void);		// GPIO port ì´ˆê¸°í™” ë£¨í‹´
+uint16_t KEY_Scan(void);	// Switch array(Key)ì¤‘ ì–´ë–¤ switchê°€ ëˆŒë ¸ëŠ”ì§€ íŒŒì•…í•˜ì—¬ ì¶œë ¥í•˜ëŠ” ë£¨í‹´
 
-void BEEP(void);			// ºÎÀú ¼Ò¸® ¹ß»ýÇÏ´Â ·çÆ¾
-void DelayMS(unsigned short wMS);	// ½Ã°£ Áö¿¬ ÇÔ¼ö(ms ´ÜÀ§)
-void DelayUS(unsigned short wUS);		// ½Ã°£ Áö¿¬ ÇÔ¼ö(us ´ÜÀ§)
-void DisplayInitScreen(void);	// GLCD ÃÊ±â È­¸é ½ÇÇà ·çÆ¾
+void BEEP(void);			// ë¶€ì € ì†Œë¦¬ ë°œìƒí•˜ëŠ” ë£¨í‹´
+void DelayMS(unsigned short wMS);	// ì‹œê°„ ì§€ì—° í•¨ìˆ˜(ms ë‹¨ìœ„)
+void DelayUS(unsigned short wUS);		// ì‹œê°„ ì§€ì—° í•¨ìˆ˜(us ë‹¨ìœ„)
+void DisplayInitScreen(void);	// GLCD ì´ˆê¸° í™”ë©´ ì‹¤í–‰ ë£¨í‹´
 
-void RCC_HSI_16M(void);				//SYSCLK HSI 16MÀ¸·Î ¼³Á¤ÇÏ´Â ·çÆ¾ 
-void RCC_HSE_8M(void);				//SYSCLK HSE 8MÀ¸·Î ¼³Á¤ÇÏ´Â ·çÆ¾ 
-void RCC_PLL_HSI_50M(void);		//SYSCLK PLL HSI 150MÀ¸·Î ¼³Á¤ÇÏ´Â ·çÆ¾ 
-void RCC_PLL_HSE_100M(void);	//SYSCLK PLL HSE 100MÀ¸·Î ¼³Á¤ÇÏ´Â ·çÆ¾ 
-void RCC_PLL_HSE_168M(void);	//SYSCLK PLL HSE 168MÀ¸·Î ¼³Á¤ÇÏ´Â ·çÆ¾ 
+void RCC_HSI_16M(void);				//SYSCLK HSI 16Mìœ¼ë¡œ ì„¤ì •í•˜ëŠ” ë£¨í‹´ 
+void RCC_HSE_8M(void);				//SYSCLK HSE 8Mìœ¼ë¡œ ì„¤ì •í•˜ëŠ” ë£¨í‹´ 
+void RCC_PLL_HSI_50M(void);		//SYSCLK PLL HSI 150Mìœ¼ë¡œ ì„¤ì •í•˜ëŠ” ë£¨í‹´ 
+void RCC_PLL_HSE_100M(void);	//SYSCLK PLL HSE 100Mìœ¼ë¡œ ì„¤ì •í•˜ëŠ” ë£¨í‹´ 
+void RCC_PLL_HSE_168M(void);	//SYSCLK PLL HSE 168Mìœ¼ë¡œ ì„¤ì •í•˜ëŠ” ë£¨í‹´ 
 
 uint8_t ShiftFlag;
 
 int main(void)
 {
-	_GPIO_Init(); 	// GPIO (LED, SW, Buzzer) ÃÊ±âÈ­
-	GPIOG->ODR = 0xFF00;	// LED ÃÊ±â°ª: LED0~7 Off
-	LCD_Init();		// GLCD ¸ðµâ ÃÊ±âÈ­
-	DelayMS(10);	// GLCD ¾ÈÁ¤È­¸¦ À§ÇÑ delay ½Ã°£(ÇÊ¼ö ¾Æ´Ô)
-	BEEP();		// ½ÃÀÛÀ» À½¼ºÀ¸·Î ¾Ë¸²
-	DisplayInitScreen();	// GLCD ÃÊ±âÈ­¸é
-	RCC_PLL_HSE_168M(); //ÃÊ±â¿¡ SYSCLK 168M·Î ¼³Á¤
+	_GPIO_Init(); 	// GPIO (LED, SW, Buzzer) ì´ˆê¸°í™”
+	GPIOG->ODR = 0xFF00;	// LED ì´ˆê¸°ê°’: LED0~7 Off
+	LCD_Init();		// GLCD ëª¨ë“ˆ ì´ˆê¸°í™”
+	DelayMS(10);	// GLCD ì•ˆì •í™”ë¥¼ ìœ„í•œ delay ì‹œê°„(í•„ìˆ˜ ì•„ë‹˜)
+	BEEP();		// ì‹œìž‘ì„ ìŒì„±ìœ¼ë¡œ ì•Œë¦¼
+	DisplayInitScreen();	// GLCD ì´ˆê¸°í™”ë©´
+	RCC_PLL_HSE_168M(); //ì´ˆê¸°ì— SYSCLK 168Më¡œ ì„¤ì •
 
 	while(1)
 	{
-		ShiftFlag++;								//0.1ÃÊ °£°ÝÀ¸·Î ShiftFlag 1¾¿ Áõ°¡
-		if (ShiftFlag >= 8)						//LED7 ÄÑÁö¸é ShiftFlag 0À¸·Î ¼³Á¤ÇÏ¿© LED0ºÎÅÍ ´Ù½Ã ¹Ýº¹ 
+		ShiftFlag++;								//0.1ì´ˆ ê°„ê²©ìœ¼ë¡œ ShiftFlag 1ì”© ì¦ê°€
+		if (ShiftFlag >= 8)						//LED7 ì¼œì§€ë©´ ShiftFlag 0ìœ¼ë¡œ ì„¤ì •í•˜ì—¬ LED0ë¶€í„° ë‹¤ì‹œ ë°˜ë³µ 
 			ShiftFlag= 0;
 		GPIOG->ODR = 1<< ShiftFlag ;	// LED shifting bit by bit
-		DelayMS(100);							//0.1ÃÊ °£°ÝÀ¸·Î ¹Ýº¹
+		DelayMS(100);							//0.1ì´ˆ ê°„ê²©ìœ¼ë¡œ ë°˜ë³µ
 		
-		switch(KEY_Scan())	// ÀÔ·ÂµÈ Switch Á¤º¸ ºÐ·ù 
+		switch(KEY_Scan())	// ìž…ë ¥ëœ Switch ì •ë³´ ë¶„ë¥˜ 
 		{
-			case 0xF700 : 	//SW3 ÀÔ·Â
+			case 0xF700 : 	//SW3 ìž…ë ¥
 			{
-				DisplayInitScreen();								// GLCD ÃÊ±âÈ­
-				LCD_SetTextColor(RGB_RED);				//±ÛÀÚ»ö : »¡°£»ö
-				LCD_DisplayText(1,4,"HSI(16M)");			//LCDÀÇ HSI(16M) »¡°£»öÀ¸·Î º¯°æ
-				RCC_HSI_16M();									//Å¬·Ï ÁÖÆÄ¼ö HSI 16MÀ¸·Î º¯°æ
-				BEEP();												//ºÎÀú ¼Ò¸® ¹ß»ý
+				DisplayInitScreen();								// GLCD ì´ˆê¸°í™”
+				LCD_SetTextColor(RGB_RED);				//ê¸€ìžìƒ‰ : ë¹¨ê°„ìƒ‰
+				LCD_DisplayText(1,4,"HSI(16M)");			//LCDì˜ HSI(16M) ë¹¨ê°„ìƒ‰ìœ¼ë¡œ ë³€ê²½
+				RCC_HSI_16M();									//í´ë¡ ì£¼íŒŒìˆ˜ HSI 16Mìœ¼ë¡œ ë³€ê²½
+				BEEP();												//ë¶€ì € ì†Œë¦¬ ë°œìƒ
 			}
 			break;
-			case 0xEF00 :	//SW4 ÀÔ·Â
+			case 0xEF00 :	//SW4 ìž…ë ¥
 			{
-				DisplayInitScreen();								// GLCD ÃÊ±âÈ­
-				LCD_SetTextColor(RGB_RED);				//±ÛÀÚ»ö : »¡°£»ö
-				LCD_DisplayText(2,4,"HSE(8M)");			//LCDÀÇ HSE(8M) »¡°£»öÀ¸·Î º¯°æ
-				RCC_HSE_8M();									//Å¬·Ï ÁÖÆÄ¼ö HSE 8MÀ¸·Î º¯°æ
-				BEEP();												//ºÎÀú ¼Ò¸® ¹ß»ý
+				DisplayInitScreen();								// GLCD ì´ˆê¸°í™”
+				LCD_SetTextColor(RGB_RED);				//ê¸€ìžìƒ‰ : ë¹¨ê°„ìƒ‰
+				LCD_DisplayText(2,4,"HSE(8M)");			//LCDì˜ HSE(8M) ë¹¨ê°„ìƒ‰ìœ¼ë¡œ ë³€ê²½
+				RCC_HSE_8M();									//í´ë¡ ì£¼íŒŒìˆ˜ HSE 8Mìœ¼ë¡œ ë³€ê²½
+				BEEP();												//ë¶€ì € ì†Œë¦¬ ë°œìƒ
 			}
 			break;
-			case 0xDF00 :	//SW5 ÀÔ·Â
+			case 0xDF00 :	//SW5 ìž…ë ¥
 			{
-				DisplayInitScreen();								// GLCD ÃÊ±âÈ­
-				LCD_SetTextColor(RGB_RED);				//±ÛÀÚ»ö : »¡°£»ö
-				LCD_DisplayText(3,4,"PLL(HSI50M)");	//LCDÀÇ PLL(HSI50M) »¡°£»öÀ¸·Î º¯°æ
-				RCC_PLL_HSI_50M();							//Å¬·Ï ÁÖÆÄ¼ö PLL HSI 50MÀ¸·Î º¯°æ
-				BEEP();												//ºÎÀú ¼Ò¸® ¹ß»ý
+				DisplayInitScreen();								// GLCD ì´ˆê¸°í™”
+				LCD_SetTextColor(RGB_RED);				//ê¸€ìžìƒ‰ : ë¹¨ê°„ìƒ‰
+				LCD_DisplayText(3,4,"PLL(HSI50M)");	//LCDì˜ PLL(HSI50M) ë¹¨ê°„ìƒ‰ìœ¼ë¡œ ë³€ê²½
+				RCC_PLL_HSI_50M();							//í´ë¡ ì£¼íŒŒìˆ˜ PLL HSI 50Mìœ¼ë¡œ ë³€ê²½
+				BEEP();												//ë¶€ì € ì†Œë¦¬ ë°œìƒ
 			}
 			break;
-			case 0xBF00 :	//SW6 ÀÔ·Â
+			case 0xBF00 :	//SW6 ìž…ë ¥
 			{
-				DisplayInitScreen();								// GLCD ÃÊ±âÈ­
-				LCD_SetTextColor(RGB_RED);				//±ÛÀÚ»ö : »¡°£»ö
-				LCD_DisplayText(4,4,"PLL(HSE100M)");//LCDÀÇ PLL(HSE100M) »¡°£»öÀ¸·Î º¯°æ
-				RCC_PLL_HSE_100M();						//Å¬·Ï ÁÖÆÄ¼ö PLL HSE 100MÀ¸·Î º¯°æ
-				BEEP();												//ºÎÀú ¼Ò¸® ¹ß»ý
+				DisplayInitScreen();								// GLCD ì´ˆê¸°í™”
+				LCD_SetTextColor(RGB_RED);				//ê¸€ìžìƒ‰ : ë¹¨ê°„ìƒ‰
+				LCD_DisplayText(4,4,"PLL(HSE100M)");//LCDì˜ PLL(HSE100M) ë¹¨ê°„ìƒ‰ìœ¼ë¡œ ë³€ê²½
+				RCC_PLL_HSE_100M();						//í´ë¡ ì£¼íŒŒìˆ˜ PLL HSE 100Mìœ¼ë¡œ ë³€ê²½
+				BEEP();												//ë¶€ì € ì†Œë¦¬ ë°œìƒ
 			}
 			break;
 		}  // switch(KEY_Scan())
@@ -97,7 +97,7 @@ void RCC_HSI_16M(void)
 	// SYSCLK source: HSI
 	// SYSCLK frequency: 16MHz
 {
-	// RCC Clock º¯°æ : 16MHz
+	// RCC Clock ë³€ê²½ : 16MHz
  	RCC->CR |= 0x0001; // HSI ON
 	RCC->CFGR &= ~0x0003;  // SYSCLK SW : HSI
 }
@@ -106,7 +106,7 @@ void RCC_HSE_8M(void)
 	// SYSCLK source: HSE
 	// SYSCLK frequency: 8MHz
 {
-	// RCC Clock º¯°æ : 8MHz
+	// RCC Clock ë³€ê²½ : 8MHz
  	RCC->CR |= (1<<16); // HSE ON
 	RCC->CFGR &= ~0x0003;  // SYSCLK SW  Clear(HSI)
 	RCC->CFGR |= 0x0001;  // SYSCLK SW : HSE
@@ -116,12 +116,12 @@ void RCC_PLL_HSI_50M(void)
 	// SYSCLK source: PLLCLK, PLL source: HSI
 	// SYSCLK frequency: 50MHz
 {
-	// RCC Clock º¯°æ : 50MHz
+	// RCC Clock ë³€ê²½ : 50MHz
  	RCC->CR |= 0x0001; // HSI ON
 	RCC->CFGR &= ~0x0003;  // SYSCLK SW  Clear(HSI) : 
 
 	RCC->CR &= ~0x05000000;  // PLL OFF
-	RCC->PLLCFGR &= ~0xFFFFF ;  // ±âÁ¸ PLL_P, PLL_N,PLL_M clear 
+	RCC->PLLCFGR &= ~0xFFFFF ;  // ê¸°ì¡´ PLL_P, PLL_N,PLL_M clear 
 	// PLL source: HSI(16MHz), M=8, N=200, P=8   ---> 16M*200/8/8= 50MHz
 	RCC->PLLCFGR |= 8 | (200 << 6) | (((8 >> 1) -1) << 16) ;
 	RCC->PLLCFGR &= ~(1<<22);	// PLL source: HSI
@@ -135,12 +135,12 @@ void RCC_PLL_HSE_100M(void)
 	// SYSCLK source: PLLCLK, PLL source: HSE
 	// SYSCLK frequency: 100MHz
 {
-	// RCC Clock º¯°æ : 100MHz
+	// RCC Clock ë³€ê²½ : 100MHz
  	RCC->CR |= (1<<16); // HSE ON
 	RCC->CFGR &= ~0x0003;  // SYSCLK SW  Clear(HSI) : 
 
 	RCC->CR &= ~0x05000000;  // PLL OFF
-	RCC->PLLCFGR &= ~0xFFFFF ;  // ±âÁ¸ PLL_P, PLL_N,PLL_M clear 
+	RCC->PLLCFGR &= ~0xFFFFF ;  // ê¸°ì¡´ PLL_P, PLL_N,PLL_M clear 
 	// PLL source: HSE(8MHz), M=8, N=200, P=2   ---> 8M*200/2/8= 100MHz
 	RCC->PLLCFGR |= 8 | (200 << 6) | (((2 >> 1) -1) << 16) ;
 	RCC->PLLCFGR |= (1<<22);	// PLL source: HSE 
@@ -154,25 +154,25 @@ void RCC_PLL_HSE_168M(void)
 	// SYSCLK source: PLLCLK, PLL source: HSE
 	// SYSCLK frequency: 168MHz
 {
-	// RCC Clock º¯°æ : 168MHz
+	// RCC Clock ë³€ê²½ : 168MHz
  	RCC->CR |= (1<<16); // HSE ON
 	RCC->CFGR &= ~0x0003;  // SYSCLK SW  Clear(HSI) : 
 
 	RCC->CR &= ~0x05000000;  // PLL OFF
-	RCC->PLLCFGR &= ~0xFFFFF ;  // ±âÁ¸ PLL_P, PLL_N,PLL_M clear 
+	RCC->PLLCFGR &= ~0xFFFFF ;  // ê¸°ì¡´ PLL_P, PLL_N,PLL_M clear 
 	// PLL source: HSE(8MHz), M=8, N=336, P=2   ---> 8M*336/2/8= 168MHz
 	RCC->PLLCFGR |= 8 | (336 << 6) | (((2 >> 1) -1) << 16) ;
 	RCC->PLLCFGR |= (1<<22);	// PLL source: HSE 
 	RCC->CR |= 0x05000000; // PLL ON
    
 	RCC->CFGR &= ~0x0003;  // SYSCLK SW  Clear(HSI)
-	RCC->CFGR |= 0x0002;  // SYSCLK SW : PLLCLK, MUX½ºÀ§Ä¡
+	RCC->CFGR |= 0x0002;  // SYSCLK SW : PLLCLK, MUXìŠ¤ìœ„ì¹˜
 }
 
-/* GPIO (GPIOG(LED), GPIOH(Switch), GPIOF(Buzzer)) ÃÊ±â ¼³Á¤	*/
+/* GPIO (GPIOG(LED), GPIOH(Switch), GPIOF(Buzzer)) ì´ˆê¸° ì„¤ì •	*/
 void _GPIO_Init(void)
 {
-	// LED (GPIO G) ¼³Á¤
+	// LED (GPIO G) ì„¤ì •
 	RCC->AHB1ENR	|=  0x00000040;		// RCC_AHB1ENR : GPIOG(bit#6) Enable							
 	GPIOG->MODER &= 0xFFFF0000;		// GPIOG 0~7 : Clear (0b00)			
 	GPIOG->MODER |=  0x00005555;		// GPIOG 0~7 : Output mode (0b01)						
@@ -180,12 +180,12 @@ void _GPIO_Init(void)
 	GPIOG->OSPEEDR &= ~0x0000FFFF;	// GPIOG 0~7 : Clear (0b00)		 	
 	GPIOG->OSPEEDR |=  0x00005555;	// GPIOG 0~7 : Output speed 25MHZ Medium speed 
     
-	// SW (GPIO H) ¼³Á¤ 
+	// SW (GPIO H) ì„¤ì • 
 	RCC->AHB1ENR	|=  0x00000080;		// RCC_AHB1ENR : GPIOH(bit#7) Enable							
 	GPIOH->MODER &= ~0xFFFF0000;	// GPIOH 8~15 : Input mode (reset state)				
 	GPIOH->PUPDR &= ~0xFFFF0000;		// GPIOH 8~15 : Floating input (No Pull-up, pull-down) :reset state
 
-	// Buzzer (GPIO F) ¼³Á¤ 
+	// Buzzer (GPIO F) ì„¤ì • 
 	RCC->AHB1ENR	|=  0x00000020; 		// RCC_AHB1ENR : GPIOF(bit#5) Enable							
 	GPIOF->MODER 	&= ~0x000C0000;	// GPIOF 9 : Clear (0b00)
 	GPIOF->MODER 	|=    0x00040000;	// GPIOF 9 : Output mode (0b01)						
@@ -194,63 +194,63 @@ void _GPIO_Init(void)
  	GPIOF->OSPEEDR |=  0x00040000;		// GPIOF 9 : Output speed 25MHZ Medium speed 
 }	
 
-/* GLCD ÃÊ±âÈ­¸é Ç¥½Ã */
+/* GLCD ì´ˆê¸°í™”ë©´ í‘œì‹œ */
 void DisplayInitScreen(void)
 {
-	LCD_Clear(RGB_WHITE);		// È­¸é Å¬¸®¾î
-	LCD_SetFont(&Gulim8);			// ÆùÆ® : ±¼¸² 8
-	LCD_SetBackColor(RGB_YELLOW);	// ±ÛÀÚ¹è°æ»ö : Yellow
-	LCD_SetTextColor(RGB_BLACK);	// ±ÛÀÚ»ö : Black
+	LCD_Clear(RGB_WHITE);		// í™”ë©´ í´ë¦¬ì–´
+	LCD_SetFont(&Gulim8);			// í°íŠ¸ : êµ´ë¦¼ 8
+	LCD_SetBackColor(RGB_YELLOW);	// ê¸€ìžë°°ê²½ìƒ‰ : Yellow
+	LCD_SetTextColor(RGB_BLACK);	// ê¸€ìžìƒ‰ : Black
 	LCD_DisplayText(0,0,"RCC:2022130026 LJH");	// Title
 
-	LCD_SetBackColor(RGB_WHITE);	//±ÛÀÚ¹è°æ»ö : White
- 	LCD_DisplayText(1,0,"SW3:");		//SW3¿¡ ´ëÇÑ Title
-	LCD_DisplayText(2,0,"SW4:");		//SW4¿¡ ´ëÇÑ Title
-	LCD_DisplayText(3,0,"SW5:");		//SW5¿¡ ´ëÇÑ Title
-	LCD_DisplayText(4,0,"SW6:");		//SW6¿¡ ´ëÇÑ Title
+	LCD_SetBackColor(RGB_WHITE);	//ê¸€ìžë°°ê²½ìƒ‰ : White
+ 	LCD_DisplayText(1,0,"SW3:");		//SW3ì— ëŒ€í•œ Title
+	LCD_DisplayText(2,0,"SW4:");		//SW4ì— ëŒ€í•œ Title
+	LCD_DisplayText(3,0,"SW5:");		//SW5ì— ëŒ€í•œ Title
+	LCD_DisplayText(4,0,"SW6:");		//SW6ì— ëŒ€í•œ Title
 	
-	LCD_SetTextColor(RGB_BLUE);			// ±ÛÀÚ»ö : Blue
-	LCD_DisplayText(1,4,"HSI(16M)");			//ÃÊ±â HSI(16M) ÆÄ¶õ»öÀ¸·Î Ãâ·Â
-	LCD_DisplayText(2,4,"HSE(8M)");			//ÃÊ±â HSE(8M) ÆÄ¶õ»öÀ¸·Î Ãâ·Â
-	LCD_DisplayText(3,4,"PLL(HSI50M)");	//ÃÊ±â PLL(HSI50M) ÆÄ¶õ»öÀ¸·Î Ãâ·Â
-	LCD_DisplayText(4,4,"PLL(HSE100M)");//ÃÊ±â PLL(HSE100M) ÆÄ¶õ»öÀ¸·Î Ãâ·Â
+	LCD_SetTextColor(RGB_BLUE);			// ê¸€ìžìƒ‰ : Blue
+	LCD_DisplayText(1,4,"HSI(16M)");			//ì´ˆê¸° HSI(16M) íŒŒëž€ìƒ‰ìœ¼ë¡œ ì¶œë ¥
+	LCD_DisplayText(2,4,"HSE(8M)");			//ì´ˆê¸° HSE(8M) íŒŒëž€ìƒ‰ìœ¼ë¡œ ì¶œë ¥
+	LCD_DisplayText(3,4,"PLL(HSI50M)");	//ì´ˆê¸° PLL(HSI50M) íŒŒëž€ìƒ‰ìœ¼ë¡œ ì¶œë ¥
+	LCD_DisplayText(4,4,"PLL(HSE100M)");//ì´ˆê¸° PLL(HSE100M) íŒŒëž€ìƒ‰ìœ¼ë¡œ ì¶œë ¥
 }
 
-/* Switch array(key: SW0 - SW7)Áß switch ÀÔ·Â¿©ºÎ¿Í ¾î¶² switch°¡ ÀÔ·ÂµÇ¾ú´ÂÁöÀÇ Á¤º¸¸¦ returnÇÏ´Â ÇÔ¼ö  */ 
-/* Ãß°¡·Î ÇÑ¹ø ´©¸¥ swtich¿¡ ¼ÕÀ» ¶¼Áö ¾Ê°í °è¼Ó(?) ´©¸£°í ÀÖ´õ¶óµµ ÇÑ¹ø ´©¸¥ °ÍÀ¸·Î ÆÇ´ÜÇÏ´Â ±â´ÉÀÌ ÀÖÀ½ */ 
-uint8_t key_flag = 0;	// Switch ÀÔ·Â(pressed) ¿©ºÎ¸¦ ÀúÀåÇÏ´Â º¯¼ö, '1': ÀÔ·Â(pressed)
+/* Switch array(key: SW0 - SW7)ì¤‘ switch ìž…ë ¥ì—¬ë¶€ì™€ ì–´ë–¤ switchê°€ ìž…ë ¥ë˜ì—ˆëŠ”ì§€ì˜ ì •ë³´ë¥¼ returní•˜ëŠ” í•¨ìˆ˜  */ 
+/* ì¶”ê°€ë¡œ í•œë²ˆ ëˆ„ë¥¸ swtichì— ì†ì„ ë–¼ì§€ ì•Šê³  ê³„ì†(?) ëˆ„ë¥´ê³  ìžˆë”ë¼ë„ í•œë²ˆ ëˆ„ë¥¸ ê²ƒìœ¼ë¡œ íŒë‹¨í•˜ëŠ” ê¸°ëŠ¥ì´ ìžˆìŒ */ 
+uint8_t key_flag = 0;	// Switch ìž…ë ¥(pressed) ì—¬ë¶€ë¥¼ ì €ìž¥í•˜ëŠ” ë³€ìˆ˜, '1': ìž…ë ¥(pressed)
 uint16_t KEY_Scan(void)	 
 { 
-	uint16_t key;	// Switch°¡ ¿¬°áµÇ¾î ÀÖ´Â PORTHÀÇ 8~15¹øpin(IDRÀÇ 8~15¹ø ºñÆ®)À¸·Î ºÎÅÍ µé¾î¾î´Â input°ªÀ» ÀúÀå
-				// input°ª '0': ÇØ´ç switch°¡ ´­¸², '1': ´­¸®Áö ¾ÊÀ½
-	key = GPIOH->IDR & 0xFF00;	// 0xFF00(MASK) : IDRÀÇ 8~15¹ø ºñÆ®(PORTHÀÇ 8~15¹ø pin Á¤º¸ ÀúÀå) Á¤º¸¸¸ À¯ÁöÇÏ°í, ÇÊ¿ä¾ø´Â ±×¿Ü ºñÆ®µéÀº '0'°ú AND ¿¬»êÇÏ¿© º¸ÀÌÁö ¾Ê°Ô ¸·´Â ¿ªÇÒ
-						//   			 8°³ÀÇ switchÁß ¾î¶² switch°¡ ´­·È´ÂÁö ÆÄ¾ÇÇÏ±â À§ÇØ °æ¿ìÀÇ ¼ö¸¦ ÁÙÀÌ´Â ¿ªÇÒ(MASK¸¦ ÇÏÁö ¾ÊÀ¸¸é IDRÀÇ °ªÀÇ °æ¿ìÀÇ ¼ö´Â 2^16 ÀÓ)  
+	uint16_t key;	// Switchê°€ ì—°ê²°ë˜ì–´ ìžˆëŠ” PORTHì˜ 8~15ë²ˆpin(IDRì˜ 8~15ë²ˆ ë¹„íŠ¸)ìœ¼ë¡œ ë¶€í„° ë“¤ì–´ì–´ëŠ” inputê°’ì„ ì €ìž¥
+				// inputê°’ '0': í•´ë‹¹ switchê°€ ëˆŒë¦¼, '1': ëˆŒë¦¬ì§€ ì•ŠìŒ
+	key = GPIOH->IDR & 0xFF00;	// 0xFF00(MASK) : IDRì˜ 8~15ë²ˆ ë¹„íŠ¸(PORTHì˜ 8~15ë²ˆ pin ì •ë³´ ì €ìž¥) ì •ë³´ë§Œ ìœ ì§€í•˜ê³ , í•„ìš”ì—†ëŠ” ê·¸ì™¸ ë¹„íŠ¸ë“¤ì€ '0'ê³¼ AND ì—°ì‚°í•˜ì—¬ ë³´ì´ì§€ ì•Šê²Œ ë§‰ëŠ” ì—­í• 
+						//   			 8ê°œì˜ switchì¤‘ ì–´ë–¤ switchê°€ ëˆŒë ¸ëŠ”ì§€ íŒŒì•…í•˜ê¸° ìœ„í•´ ê²½ìš°ì˜ ìˆ˜ë¥¼ ì¤„ì´ëŠ” ì—­í• (MASKë¥¼ í•˜ì§€ ì•Šìœ¼ë©´ IDRì˜ ê°’ì˜ ê²½ìš°ì˜ ìˆ˜ëŠ” 2^16 ìž„)  
 // Any switch pressed ?
 	if (key == 0xFF00)	// TRUE: No switch is pressed
-	{  	if (key_flag == 0)		// ¾î¶² switchµµ ´©¸£Áö ¾ÊÀº »óÅÂ
-			return key;		// 0xFF00 À» return 
-		else				// ¾î¶² switch°¡ ´­·ÁÁ³´Ù°¡ ¼ÕÀ» ¶¾ Á÷ÈÄ »óÅÂ
-		{	DelayMS(2);		// switchÀÇ ´©¸¥ »óÅÂ¿¡¼­ ÇØÁ¦µÇ¾úÀ» °æ¿ì¿¡ debounce Çö»ó(switch ³»ºÎÀÇ ½ºÇÁ¸µ Åº¼ºÀ¸·Î ÀÎÇÑ Çö»ó)À» °¨¼âÇÏ±â À§ÇÑ delay time
-			key_flag = 0;	// ´­·ÁÁø switch°¡ ¾ø´Ù´Â »óÅÂ¸¦ ÀúÀå
-			return key;		// 0xFF00 À» return 
+	{  	if (key_flag == 0)		// ì–´ë–¤ switchë„ ëˆ„ë¥´ì§€ ì•Šì€ ìƒíƒœ
+			return key;		// 0xFF00 ì„ return 
+		else				// ì–´ë–¤ switchê°€ ëˆŒë ¤ì¡Œë‹¤ê°€ ì†ì„ ë—€ ì§í›„ ìƒíƒœ
+		{	DelayMS(2);		// switchì˜ ëˆ„ë¥¸ ìƒíƒœì—ì„œ í•´ì œë˜ì—ˆì„ ê²½ìš°ì— debounce í˜„ìƒ(switch ë‚´ë¶€ì˜ ìŠ¤í”„ë§ íƒ„ì„±ìœ¼ë¡œ ì¸í•œ í˜„ìƒ)ì„ ê°ì‡„í•˜ê¸° ìœ„í•œ delay time
+			key_flag = 0;	// ëˆŒë ¤ì§„ switchê°€ ì—†ë‹¤ëŠ” ìƒíƒœë¥¼ ì €ìž¥
+			return key;		// 0xFF00 ì„ return 
 		}
 	}				
   	else				// FALSE: Some switch are pressed
-	{	if (key_flag != 0)		// key_flag=1: ÀÌ¹Ì ¾î¶² switch°¡ ÀÔ·ÂµÈ »óÅÂ¸¦ ÀÇ¹Ì
-			return 0xFF00;	// ½ÇÁ¦·Î ¾î¶² switch°¡ ´­·ÁÁö°í ÀÖ´Â »óÅÂÀÓ¿¡µµ ºÒ±¸ÇÏ°í, ÀÔ·ÂµÈ switch°¡ ¾ø´Ù°í return (¼ÕÀ» ¶¼Áö ¾ÊÀ¸¸é ÇÑ ¹ø ´©¸¥ °ÍÀ¸·Î °£ÁÖÇÏÁö À§ÇØ¼­)
- 		else				// key_flag=0: ÀÌ ¹®Àå½ÇÇàÀü±îÁö ¾î¶² switchµµ ´­·ÁÁöÁö ¾Ê¾Ò°í, »õ·Î¿î switch°¡ ¹æ±Ý ´­·ÁÁø »óÅÂÀÓÀ» ÀÇ¹Ì
-		{	key_flag = 1;	// ¾î¶² switch°¡ »õ·Ó°Ô ´­·ÁÁø »óÅÂÀÓÀ» ÀúÀå
- 			return key;		// ÇöÀçÀÇ key »óÅÂ( IDR.8~15 ) Á¤º¸¸¦ return 
-						//   (¿¹) key= 0xFE00(0b1111 1110 0000 0000) : SW0 ´©¸§
-						//   (¿¹) key= 0xFD00(0b1111 1101 0000 0000) : SW1 ´©¸§ .....
-						//   (¿¹) key= 0x7F00(0b0111 1111 0000 0000) : SW7 ´©¸§
+	{	if (key_flag != 0)		// key_flag=1: ì´ë¯¸ ì–´ë–¤ switchê°€ ìž…ë ¥ëœ ìƒíƒœë¥¼ ì˜ë¯¸
+			return 0xFF00;	// ì‹¤ì œë¡œ ì–´ë–¤ switchê°€ ëˆŒë ¤ì§€ê³  ìžˆëŠ” ìƒíƒœìž„ì—ë„ ë¶ˆêµ¬í•˜ê³ , ìž…ë ¥ëœ switchê°€ ì—†ë‹¤ê³  return (ì†ì„ ë–¼ì§€ ì•Šìœ¼ë©´ í•œ ë²ˆ ëˆ„ë¥¸ ê²ƒìœ¼ë¡œ ê°„ì£¼í•˜ì§€ ìœ„í•´ì„œ)
+ 		else				// key_flag=0: ì´ ë¬¸ìž¥ì‹¤í–‰ì „ê¹Œì§€ ì–´ë–¤ switchë„ ëˆŒë ¤ì§€ì§€ ì•Šì•˜ê³ , ìƒˆë¡œìš´ switchê°€ ë°©ê¸ˆ ëˆŒë ¤ì§„ ìƒíƒœìž„ì„ ì˜ë¯¸
+		{	key_flag = 1;	// ì–´ë–¤ switchê°€ ìƒˆë¡­ê²Œ ëˆŒë ¤ì§„ ìƒíƒœìž„ì„ ì €ìž¥
+ 			return key;		// í˜„ìž¬ì˜ key ìƒíƒœ( IDR.8~15 ) ì •ë³´ë¥¼ return 
+						//   (ì˜ˆ) key= 0xFE00(0b1111 1110 0000 0000) : SW0 ëˆ„ë¦„
+						//   (ì˜ˆ) key= 0xFD00(0b1111 1101 0000 0000) : SW1 ëˆ„ë¦„ .....
+						//   (ì˜ˆ) key= 0x7F00(0b0111 1111 0000 0000) : SW7 ëˆ„ë¦„
 		}
 	}
 }
 
-/* ºÎÀú ¼Ò¸® ¹ß»ýÇÏ´Â ·çÆ¾ */
+/* ë¶€ì € ì†Œë¦¬ ë°œìƒí•˜ëŠ” ë£¨í‹´ */
 /* Buzzer: Beep for 30 ms 
-	¼Ò¸®Å©±â º¯°æ: DelayMS ½Ã°£ Á¶Á¤  */
+	ì†Œë¦¬í¬ê¸° ë³€ê²½: DelayMS ì‹œê°„ ì¡°ì •  */
 void BEEP(void)			
 { 	
 	GPIOF->ODR |=  0x0200;	// PF9 'H' : Buzzer on

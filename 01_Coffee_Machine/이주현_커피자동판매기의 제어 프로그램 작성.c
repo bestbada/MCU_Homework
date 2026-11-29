@@ -1,244 +1,244 @@
 
 /////////////////////////////////////////////////////////////
-// °úÁ¦¸í: HW2. Ä¿ÇÇÀÚµ¿ÆÇ¸Å±âÀÇ Á¦¾î ÇÁ·Î±×·¥ ÀÛ¼º
-// °úÁ¦°³¿ä: ÄÚÀÎ ÁÖÀÔ ÈÄ Ä¿ÇÇ¸¦ ¼±ÅÃÇÏ¸é °¢ Ä¿ÇÇÀÇ Àç·á¿¡ ¸Â´Â LED°¡
-// Á¡¸êÇÑ ÈÄ, Ä¿ÇÇ Ãâ·Â Á¾·áµÇ¸é Ã³À½ »óÅÂ·Î ÀüÈ¯µÊ
-// »ç¿ëÇÑ ÇÏµå¿ş¾î(±â´É): GPIO 		
-// Á¦ÃâÀÏ: 2026. 5. 7
-// ÀÌ¸§: ÀÌÁÖÇö
+// ê³¼ì œëª…: HW2. ì»¤í”¼ìë™íŒë§¤ê¸°ì˜ ì œì–´ í”„ë¡œê·¸ë¨ ì‘ì„±
+// ê³¼ì œê°œìš”: ì½”ì¸ ì£¼ì… í›„ ì»¤í”¼ë¥¼ ì„ íƒí•˜ë©´ ê° ì»¤í”¼ì˜ ì¬ë£Œì— ë§ëŠ” LEDê°€
+// ì ë©¸í•œ í›„, ì»¤í”¼ ì¶œë ¥ ì¢…ë£Œë˜ë©´ ì²˜ìŒ ìƒíƒœë¡œ ì „í™˜ë¨
+// ì‚¬ìš©í•œ í•˜ë“œì›¨ì–´(ê¸°ëŠ¥): GPIO 		
+// ì œì¶œì¼: 2026. 5. 7
+// ì´ë¦„: ì´ì£¼í˜„
 ///////////////////////////////////////////////////////////////
 
 //*********************************************************************************//
-// GPIO(INPUT mode: SWITCH(Key_Scan)) ½Ç½À
-//	PortHÀÇ PH8~15 ÇÉµéÀ» Input mode·Î ¼³Á¤
-// 	   * ±³À°¿ëº¸µå(Å°Æ®)»óÀÇ È¸·Î¿¡´Â PH8~15¿¡ SW ÀÔ·ÂÈ¸·Î°¡ ¿¬°áµÇ¾î ÀÖÀ½
+// GPIO(INPUT mode: SWITCH(Key_Scan)) ì‹¤ìŠµ
+//	PortHì˜ PH8~15 í•€ë“¤ì„ Input modeë¡œ ì„¤ì •
+// 	   * êµìœ¡ìš©ë³´ë“œ(í‚¤íŠ¸)ìƒì˜ íšŒë¡œì—ëŠ” PH8~15ì— SW ì…ë ¥íšŒë¡œê°€ ì—°ê²°ë˜ì–´ ìˆìŒ
 //		PH8: SW0, ....... , PH15: SW7
-//	ÃÊ±â»óÅÂ: Input mode  pin¿¡´Â °­Á¦·Î ÃÊ±â»óÅÂ ÁöÁ¤ÇÒ ÇÊ¿ä¾øÀ½
-//	½ÇÇà: PH9(SW1) ¹× PH10ÇÉ(SW2) »óÅÂ¸¦ °è¼Ó(¹«ÇÑ·çÇÁ) ÀĞ¾î '0' ÀÎÁö '1'ÀÎÁö¸¦ ÆÄ¾ÇÈÄ, LED Ãâ·ÂÀ¸·Î ÀÔ·Â»óÅÂ¸¦ ÀÛ¾÷ÀÚ¿¡°Ô Ç¥½Ã
+//	ì´ˆê¸°ìƒíƒœ: Input mode  pinì—ëŠ” ê°•ì œë¡œ ì´ˆê¸°ìƒíƒœ ì§€ì •í•  í•„ìš”ì—†ìŒ
+//	ì‹¤í–‰: PH9(SW1) ë° PH10í•€(SW2) ìƒíƒœë¥¼ ê³„ì†(ë¬´í•œë£¨í”„) ì½ì–´ '0' ì¸ì§€ '1'ì¸ì§€ë¥¼ íŒŒì•…í›„, LED ì¶œë ¥ìœ¼ë¡œ ì…ë ¥ìƒíƒœë¥¼ ì‘ì—…ìì—ê²Œ í‘œì‹œ
 //
-/* type ÀçÁöÁ¤ */
+/* type ì¬ì§€ì • */
 //	unsigned char == uint8_t
 //	unsigned int, short == uint16_t
 //	unsigned long == uint32_t
 
-#include "stm32f4xx.h"		// stm32F4 ½Ã¸®Áî MCUÀÇ ÇÙ½ÉÀûÀÎ Hardware(Æ¯È÷ Register) Á¤ÀÇ ¹× ÃÊ±âÈ­ header file
+#include "stm32f4xx.h"		// stm32F4 ì‹œë¦¬ì¦ˆ MCUì˜ í•µì‹¬ì ì¸ Hardware(íŠ¹íˆ Register) ì •ì˜ ë° ì´ˆê¸°í™” header file
 
-void _GPIO_Init(void);		// GPIO port ÃÊ±âÈ­ ·çÆ¾
-uint16_t KEY_Scan(void);	// Switch array(Key)Áß ¾î¶² switch°¡ ´­·È´ÂÁö ÆÄ¾ÇÇÏ¿© Ãâ·ÂÇÏ´Â ·çÆ¾
-void BEEP(void);			// ºÎÀú ¼Ò¸® ¹ß»ıÇÏ´Â ·çÆ¾
-void DelayMS(unsigned short wMS);	// ½Ã°£ Áö¿¬ ÇÔ¼ö(ms ´ÜÀ§)
-void DelayUS(unsigned short wUS);		// ½Ã°£ Áö¿¬ ÇÔ¼ö(us ´ÜÀ§)
-void Cup_LED(void);					//Cup LED Á¡¸ê ÇÔ¼ö
-void Sugar_LED(void);				//Sugar LED Á¡¸ê ÇÔ¼ö
-void Cream_LED(void);				//Cream LED Á¡¸ê ÇÔ¼ö
-void Water_Coffee_LED(void);	//Water, Coffee LED Á¡¸ê ÇÔ¼ö
+void _GPIO_Init(void);		// GPIO port ì´ˆê¸°í™” ë£¨í‹´
+uint16_t KEY_Scan(void);	// Switch array(Key)ì¤‘ ì–´ë–¤ switchê°€ ëˆŒë ¸ëŠ”ì§€ íŒŒì•…í•˜ì—¬ ì¶œë ¥í•˜ëŠ” ë£¨í‹´
+void BEEP(void);			// ë¶€ì € ì†Œë¦¬ ë°œìƒí•˜ëŠ” ë£¨í‹´
+void DelayMS(unsigned short wMS);	// ì‹œê°„ ì§€ì—° í•¨ìˆ˜(ms ë‹¨ìœ„)
+void DelayUS(unsigned short wUS);		// ì‹œê°„ ì§€ì—° í•¨ìˆ˜(us ë‹¨ìœ„)
+void Cup_LED(void);					//Cup LED ì ë©¸ í•¨ìˆ˜
+void Sugar_LED(void);				//Sugar LED ì ë©¸ í•¨ìˆ˜
+void Cream_LED(void);				//Cream LED ì ë©¸ í•¨ìˆ˜
+void Water_Coffee_LED(void);	//Water, Coffee LED ì ë©¸ í•¨ìˆ˜
 
 int main(void)
 {
-	_GPIO_Init();	// GPIO (LED(PortG:output), SW(PortH: input), Buzzer(PortI: Output) ÃÊ±âÈ­
-	GPIOG->ODR &= ~0x00FF;	// ÃÊ±â°ª: LED0~7 Off  (ÇÊ¼ö ¾Æ´Ô)
-	int coin = 0;							//ÄÚÀÎ º¯¼ö »ı¼º
+	_GPIO_Init();	// GPIO (LED(PortG:output), SW(PortH: input), Buzzer(PortI: Output) ì´ˆê¸°í™”
+	GPIOG->ODR &= ~0x00FF;	// ì´ˆê¸°ê°’: LED0~7 Off  (í•„ìˆ˜ ì•„ë‹˜)
+	int coin = 0;							//ì½”ì¸ ë³€ìˆ˜ ìƒì„±
 	while(1)
 	{
-		if((GPIOH->IDR & 0x0100) == 0 && coin == 0) //ÄÚÀÎ°ª 0ÀÏ ¶§¿¡¸¸ ÄÚÀÎ ÀÔ·Â ¹ŞÀ½
+		if((GPIOH->IDR & 0x0100) == 0 && coin == 0) //ì½”ì¸ê°’ 0ì¼ ë•Œì—ë§Œ ì½”ì¸ ì…ë ¥ ë°›ìŒ
 		{
-			coin++;										//ÄÚÀÎ°ª +1->ÄÚÀÎ°ª ÇöÀç 1
-			GPIOG->BSRRL = 0x0001; 		//ÄÚÀÎ LED ON
-			BEEP();									// À½¼º ¾Ë¸²
+			coin++;										//ì½”ì¸ê°’ +1->ì½”ì¸ê°’ í˜„ì¬ 1
+			GPIOG->BSRRL = 0x0001; 		//ì½”ì¸ LED ON
+			BEEP();									// ìŒì„± ì•Œë¦¼
 		}	
-		if(coin == 1)									//ÄÚÀÎ°ª 1ÀÏ ¶§¿¡¸¸  Ä¿ÇÇ Á¾·ù ÀÔ·Â °¡´É
+		if(coin == 1)									//ì½”ì¸ê°’ 1ì¼ ë•Œì—ë§Œ  ì»¤í”¼ ì¢…ë¥˜ ì…ë ¥ ê°€ëŠ¥
 		{
-			switch(KEY_Scan())					//KEY_Scan°ªÀ» switch·Î ¹ŞÀ½
+			switch(KEY_Scan())					//KEY_Scanê°’ì„ switchë¡œ ë°›ìŒ
 			{
-				case 0x7F00 : 						//¹Í½ºÄ¿ÇÇ, SW7 ÀÔ·Â			
+				case 0x7F00 : 						//ë¯¹ìŠ¤ì»¤í”¼, SW7 ì…ë ¥			
 					
 					GPIOG->ODR |= 0x0080; 	//LED7 (PG7) ON
-					BEEP();							// À½¼º ¾Ë¸²
-					DelayMS(1000);				//1ÃÊ µô·¹ÀÌ
+					BEEP();							// ìŒì„± ì•Œë¦¼
+					DelayMS(1000);				//1ì´ˆ ë”œë ˆì´
 								
-					Cup_LED();						//Cup LED 1È¸ Á¡¸ê
-					Sugar_LED();					//Sugar LED 2È¸ Á¡¸ê
-					Cream_LED();					//Cream LED 2È¸ Á¡¸ê
-					Water_Coffee_LED();		//Water/Coffee LED 3È¸ Á¡¸ê, ºÎÀú 3È¸
-					coin++;								//ÄÚÀÎ°ª +1->ÄÚÀÎ°ª ÇöÀç 2
+					Cup_LED();						//Cup LED 1íšŒ ì ë©¸
+					Sugar_LED();					//Sugar LED 2íšŒ ì ë©¸
+					Cream_LED();					//Cream LED 2íšŒ ì ë©¸
+					Water_Coffee_LED();		//Water/Coffee LED 3íšŒ ì ë©¸, ë¶€ì € 3íšŒ
+					coin++;								//ì½”ì¸ê°’ +1->ì½”ì¸ê°’ í˜„ì¬ 2
 					break;
 							
-				case 0xBF00 : 						//½´°¡Ä¿ÇÇ, SW6 ÀÔ·Â			
+				case 0xBF00 : 						//ìŠˆê°€ì»¤í”¼, SW6 ì…ë ¥			
 					
 					GPIOG->ODR |= 0x0040;  //LED6 (PG6) ON
-					BEEP();							// À½¼º ¾Ë¸²
-					DelayMS(1000);				//1ÃÊ µô·¹ÀÌ
+					BEEP();							// ìŒì„± ì•Œë¦¼
+					DelayMS(1000);				//1ì´ˆ ë”œë ˆì´
 								
-					Cup_LED();						//Cup LED 1È¸ Á¡¸ê
-					Sugar_LED();					//Sugar LED 2È¸ Á¡¸ê
-					Water_Coffee_LED();		//Water/Coffee LED 3È¸ Á¡¸ê, ºÎÀú 3È¸
-					coin++;								//ÄÚÀÎ°ª +1->ÄÚÀÎ°ª ÇöÀç 2
+					Cup_LED();						//Cup LED 1íšŒ ì ë©¸
+					Sugar_LED();					//Sugar LED 2íšŒ ì ë©¸
+					Water_Coffee_LED();		//Water/Coffee LED 3íšŒ ì ë©¸, ë¶€ì € 3íšŒ
+					coin++;								//ì½”ì¸ê°’ +1->ì½”ì¸ê°’ í˜„ì¬ 2
 					break;
 								
-				case 0xDF00 : 						//ºí·¢Ä¿ÇÇ, SW5ÀÔ·Â			
+				case 0xDF00 : 						//ë¸”ë™ì»¤í”¼, SW5ì…ë ¥			
 					GPIOG->ODR |= 0x0020; 	//LED5 (PG5) ON
-					BEEP();							// À½¼º ¾Ë¸²
-					DelayMS(1000);				//1ÃÊ µô·¹ÀÌ
+					BEEP();							// ìŒì„± ì•Œë¦¼
+					DelayMS(1000);				//1ì´ˆ ë”œë ˆì´
 								
-					Cup_LED();						//Cup LED 1È¸ Á¡¸ê
-					Water_Coffee_LED();		//Water/Coffee LED 3È¸ Á¡¸ê, ºÎÀú 3È¸
-					coin++;								//ÄÚÀÎ°ª +1->ÄÚÀÎ°ª ÇöÀç 2
+					Cup_LED();						//Cup LED 1íšŒ ì ë©¸
+					Water_Coffee_LED();		//Water/Coffee LED 3íšŒ ì ë©¸, ë¶€ì € 3íšŒ
+					coin++;								//ì½”ì¸ê°’ +1->ì½”ì¸ê°’ í˜„ì¬ 2
 					break;
 			}
 		}
-		if(coin == 2)									//ÄÚÀÎ°ª 2ÀÏ ¶§ Á¾·á »çÀÌÅ¬ ÁøÇà
+		if(coin == 2)									//ì½”ì¸ê°’ 2ì¼ ë•Œ ì¢…ë£Œ ì‚¬ì´í´ ì§„í–‰
 		{
-			DelayMS(500);							//Ä¿ÇÇ ½ÎÀÌÅ¬ ³¡³­ ÈÄ 0.5ÃÊ µô·¹ÀÌ ÀÖÀ¸¹Ç·Î, 1ÃÊ µô·¹ÀÌ À§ÇØ¼­ 0.5ÃÊ Ãß°¡ µô·¹ÀÌ
-			coin=0;										//ÄÚÀÎ°ª 0À¸·Î Reset
-			GPIOG->BSRRH=0x0001;			//ÄÚÀÎ LED OFF
-			GPIOG->ODR &= 0x0000;			//ÀüÃ¼ LED OFF
+			DelayMS(500);							//ì»¤í”¼ ì‹¸ì´í´ ëë‚œ í›„ 0.5ì´ˆ ë”œë ˆì´ ìˆìœ¼ë¯€ë¡œ, 1ì´ˆ ë”œë ˆì´ ìœ„í•´ì„œ 0.5ì´ˆ ì¶”ê°€ ë”œë ˆì´
+			coin=0;										//ì½”ì¸ê°’ 0ìœ¼ë¡œ Reset
+			GPIOG->BSRRH=0x0001;			//ì½”ì¸ LED OFF
+			GPIOG->ODR &= 0x0000;			//ì „ì²´ LED OFF
 		}
 	}
 }
 
-void Cup_LED(void)								//Cup LED(LED 4) 1È¸ Á¡¸ê
+void Cup_LED(void)								//Cup LED(LED 4) 1íšŒ ì ë©¸
 {
 	GPIOG->ODR |= 0x0010;					//Cup LED, LED 4 ON
-	DelayMS(500);									//µô·¹ÀÌ 0.5ÃÊ
+	DelayMS(500);									//ë”œë ˆì´ 0.5ì´ˆ
 	GPIOG->ODR &= ~0x0010; 				//Cup LED, LED 4 OFF
-	DelayMS(500);									// À½¼º ¾Ë¸²
+	DelayMS(500);									// ìŒì„± ì•Œë¦¼
 }
 
-void Sugar_LED(void)							//Sugar LED(LED 3) 2È¸ Á¡¸ê
+void Sugar_LED(void)							//Sugar LED(LED 3) 2íšŒ ì ë©¸
 {
-	for(int i=0; i<2; i++)							//2È¸ ¹İº¹
+	for(int i=0; i<2; i++)							//2íšŒ ë°˜ë³µ
 		{
 			GPIOG->ODR |= 0x0008;			//Sugar LED ON
-			DelayMS(500);							//µô·¹ÀÌ 0.5ÃÊ
+			DelayMS(500);							//ë”œë ˆì´ 0.5ì´ˆ
 			GPIOG->ODR &= ~0x0008;		//Sugar LED OFF
-			DelayMS(500);							//µô·¹ÀÌ 0.5ÃÊ
+			DelayMS(500);							//ë”œë ˆì´ 0.5ì´ˆ
 		}
 }
 
-void Cream_LED(void)							//Cream LED(LED 2) 2È¸ Á¡¸ê
+void Cream_LED(void)							//Cream LED(LED 2) 2íšŒ ì ë©¸
 {
-	for(int i=0; i<2; i++)							//2È¸ ¹İº¹
+	for(int i=0; i<2; i++)							//2íšŒ ë°˜ë³µ
 		{
 			GPIOG->ODR |= 0x0004; 			//Cream LED ON
-			DelayMS(500);							//µô·¹ÀÌ 0.5ÃÊ
+			DelayMS(500);							//ë”œë ˆì´ 0.5ì´ˆ
 			GPIOG->ODR &= ~0x0004;		//Cream LED OFF
-			DelayMS(500);							//µô·¹ÀÌ 0.5ÃÊ
+			DelayMS(500);							//ë”œë ˆì´ 0.5ì´ˆ
 		}
 }
 
-void Water_Coffee_LED(void)				//Water/Coffee LED(LED 1) 3È¸ Á¡¸ê, ºÎÀú 3È¸
+void Water_Coffee_LED(void)				//Water/Coffee LED(LED 1) 3íšŒ ì ë©¸, ë¶€ì € 3íšŒ
 {
-	for(int i=0; i<3; i++)							//3È¸ ¹İº¹
+	for(int i=0; i<3; i++)							//3íšŒ ë°˜ë³µ
 		{
 			GPIOG->ODR |= 0x0002; 			//Water/Coffee LED, LED 1 ON
-			DelayMS(500);							//µô·¹ÀÌ 0.5ÃÊ
+			DelayMS(500);							//ë”œë ˆì´ 0.5ì´ˆ
 			GPIOG->ODR &= ~0x0002;		//Water/Coffee LED, LED 1 OFF
-			DelayMS(500);							//µô·¹ÀÌ 0.5ÃÊ
+			DelayMS(500);							//ë”œë ˆì´ 0.5ì´ˆ
 		}
-	for(int i=0; i<3; i++)							//3È¸ ¹İº¹
+	for(int i=0; i<3; i++)							//3íšŒ ë°˜ë³µ
 		{
-			BEEP();									// À½¼º ¾Ë¸²
-			DelayMS(500);							//µô·¹ÀÌ 0.5ÃÊ
+			BEEP();									// ìŒì„± ì•Œë¦¼
+			DelayMS(500);							//ë”œë ˆì´ 0.5ì´ˆ
 		}
 }
 
-/* Switch array(key: SW0 - SW7)Áß switch ÀÔ·Â¿©ºÎ¿Í ¾î¶² switch°¡ ÀÔ·ÂµÇ¾ú´ÂÁöÀÇ Á¤º¸¸¦ returnÇÏ´Â ÇÔ¼ö  */ 
-/* Ãß°¡·Î ÇÑ¹ø ´©¸¥ swtich¿¡ ¼ÕÀ» ¶¼Áö ¾Ê°í °è¼Ó(?) ´©¸£°í ÀÖ´õ¶óµµ ÇÑ¹ø ´©¸¥ °ÍÀ¸·Î ÆÇ´ÜÇÏ´Â ±â´ÉÀÌ ÀÖÀ½ */ 
-uint8_t key_flag = 0;	// Switch ÀÔ·Â(pressed) ¿©ºÎ¸¦ ÀúÀåÇÏ´Â º¯¼ö, '1': ÀÔ·Â(pressed)
+/* Switch array(key: SW0 - SW7)ì¤‘ switch ì…ë ¥ì—¬ë¶€ì™€ ì–´ë–¤ switchê°€ ì…ë ¥ë˜ì—ˆëŠ”ì§€ì˜ ì •ë³´ë¥¼ returní•˜ëŠ” í•¨ìˆ˜  */ 
+/* ì¶”ê°€ë¡œ í•œë²ˆ ëˆ„ë¥¸ swtichì— ì†ì„ ë–¼ì§€ ì•Šê³  ê³„ì†(?) ëˆ„ë¥´ê³  ìˆë”ë¼ë„ í•œë²ˆ ëˆ„ë¥¸ ê²ƒìœ¼ë¡œ íŒë‹¨í•˜ëŠ” ê¸°ëŠ¥ì´ ìˆìŒ */ 
+uint8_t key_flag = 0;	// Switch ì…ë ¥(pressed) ì—¬ë¶€ë¥¼ ì €ì¥í•˜ëŠ” ë³€ìˆ˜, '1': ì…ë ¥(pressed)
 uint16_t KEY_Scan(void)	 
 { 
-	uint16_t key;	// Switch°¡ ¿¬°áµÇ¾î ÀÖ´Â PORTHÀÇ 8~15¹øpin(IDRÀÇ 8~15¹ø ºñÆ®)À¸·Î ºÎÅÍ µé¾î¾î´Â input°ªÀ» ÀúÀå
-				// input°ª '0': ÇØ´ç switch°¡ ´­¸², '1': ´­¸®Áö ¾ÊÀ½
-	key = GPIOH->IDR & 0xFF00;	// 0xFF00(MASK) : IDRÀÇ 8~15¹ø ºñÆ®(PORTHÀÇ 8~15¹ø pin Á¤º¸ ÀúÀå) Á¤º¸¸¸ À¯ÁöÇÏ°í, ÇÊ¿ä¾ø´Â ±×¿Ü ºñÆ®µéÀº '0'°ú AND ¿¬»êÇÏ¿© º¸ÀÌÁö ¾Ê°Ô ¸·´Â ¿ªÇÒ
-							//   			 8°³ÀÇ switchÁß ¾î¶² switch°¡ ´­·È´ÂÁö ÆÄ¾ÇÇÏ±â À§ÇØ °æ¿ìÀÇ ¼ö¸¦ ÁÙÀÌ´Â ¿ªÇÒ(MASK¸¦ ÇÏÁö ¾ÊÀ¸¸é IDRÀÇ °ªÀÇ °æ¿ìÀÇ ¼ö´Â 2^16 ÀÓ)  
+	uint16_t key;	// Switchê°€ ì—°ê²°ë˜ì–´ ìˆëŠ” PORTHì˜ 8~15ë²ˆpin(IDRì˜ 8~15ë²ˆ ë¹„íŠ¸)ìœ¼ë¡œ ë¶€í„° ë“¤ì–´ì–´ëŠ” inputê°’ì„ ì €ì¥
+				// inputê°’ '0': í•´ë‹¹ switchê°€ ëˆŒë¦¼, '1': ëˆŒë¦¬ì§€ ì•ŠìŒ
+	key = GPIOH->IDR & 0xFF00;	// 0xFF00(MASK) : IDRì˜ 8~15ë²ˆ ë¹„íŠ¸(PORTHì˜ 8~15ë²ˆ pin ì •ë³´ ì €ì¥) ì •ë³´ë§Œ ìœ ì§€í•˜ê³ , í•„ìš”ì—†ëŠ” ê·¸ì™¸ ë¹„íŠ¸ë“¤ì€ '0'ê³¼ AND ì—°ì‚°í•˜ì—¬ ë³´ì´ì§€ ì•Šê²Œ ë§‰ëŠ” ì—­í• 
+							//   			 8ê°œì˜ switchì¤‘ ì–´ë–¤ switchê°€ ëˆŒë ¸ëŠ”ì§€ íŒŒì•…í•˜ê¸° ìœ„í•´ ê²½ìš°ì˜ ìˆ˜ë¥¼ ì¤„ì´ëŠ” ì—­í• (MASKë¥¼ í•˜ì§€ ì•Šìœ¼ë©´ IDRì˜ ê°’ì˜ ê²½ìš°ì˜ ìˆ˜ëŠ” 2^16 ì„)  
 // Any switch pressed ?
 	if (key == 0xFF00)	// TRUE: No switch is pressed
-	{  	if (key_flag == 0)		// ¾î¶² switchµµ ´©¸£Áö ¾ÊÀº »óÅÂ
-			return key;		// 0xFF00 À» return 
-      		else				// ¾î¶² switch°¡ ´­·ÁÁ³´Ù°¡ ¼ÕÀ» ¶¾ Á÷ÈÄ »óÅÂ
-		{	DelayMS(2);		// switchÀÇ ´©¸¥ »óÅÂ¿¡¼­ ÇØÁ¦µÇ¾úÀ» °æ¿ì¿¡ debounce Çö»ó(switch ³»ºÎÀÇ ½ºÇÁ¸µ Åº¼ºÀ¸·Î ÀÎÇÑ Çö»ó)À» °¨¼âÇÏ±â À§ÇÑ delay time
-			key_flag = 0;	// ´­·ÁÁø switch°¡ ¾ø´Ù´Â »óÅÂ¸¦ ÀúÀå
-			return key;		// 0xFF00 À» return 
+	{  	if (key_flag == 0)		// ì–´ë–¤ switchë„ ëˆ„ë¥´ì§€ ì•Šì€ ìƒíƒœ
+			return key;		// 0xFF00 ì„ return 
+      		else				// ì–´ë–¤ switchê°€ ëˆŒë ¤ì¡Œë‹¤ê°€ ì†ì„ ë—€ ì§í›„ ìƒíƒœ
+		{	DelayMS(2);		// switchì˜ ëˆ„ë¥¸ ìƒíƒœì—ì„œ í•´ì œë˜ì—ˆì„ ê²½ìš°ì— debounce í˜„ìƒ(switch ë‚´ë¶€ì˜ ìŠ¤í”„ë§ íƒ„ì„±ìœ¼ë¡œ ì¸í•œ í˜„ìƒ)ì„ ê°ì‡„í•˜ê¸° ìœ„í•œ delay time
+			key_flag = 0;	// ëˆŒë ¤ì§„ switchê°€ ì—†ë‹¤ëŠ” ìƒíƒœë¥¼ ì €ì¥
+			return key;		// 0xFF00 ì„ return 
 		}
     	}				
   	else				// FALSE: Some switch are pressed
-	{	if (key_flag != 0)		// key_flag=1: ÀÌ¹Ì ¾î¶² switch°¡ ÀÔ·ÂµÈ »óÅÂ¸¦ ÀÇ¹Ì
-			return 0xFF00;	// ½ÇÁ¦·Î ¾î¶² switch°¡ ´­·ÁÁö°í ÀÖ´Â »óÅÂÀÓ¿¡µµ ºÒ±¸ÇÏ°í, ÀÔ·ÂµÈ switch°¡ ¾ø´Ù°í return (¼ÕÀ» ¶¼Áö ¾ÊÀ¸¸é ÇÑ ¹ø ´©¸¥ °ÍÀ¸·Î °£ÁÖÇÏÁö À§ÇØ¼­)
-      		else				// key_flag=0: ÀÌ ¹®Àå½ÇÇàÀü±îÁö ¾î¶² switchµµ ´­·ÁÁöÁö ¾Ê¾Ò°í, »õ·Î¿î switch°¡ ¹æ±İ ´­·ÁÁø »óÅÂÀÓÀ» ÀÇ¹Ì
-		{	key_flag = 1;	// ¾î¶² switch°¡ »õ·Ó°Ô ´­·ÁÁø »óÅÂÀÓÀ» ÀúÀå
- 			return key;		// ÇöÀçÀÇ key »óÅÂ( IDR.8~15 ) Á¤º¸¸¦ return 
-						//   (¿¹) key= 0xFE00(0b1111 1110 0000 0000) : SW0 ´©¸§
-						//   (¿¹) key= 0xFD00(0b1111 1101 0000 0000) : SW1 ´©¸§ .....
-						//   (¿¹) key= 0x7F00(0b0111 1111 0000 0000) : SW7 ´©¸§
+	{	if (key_flag != 0)		// key_flag=1: ì´ë¯¸ ì–´ë–¤ switchê°€ ì…ë ¥ëœ ìƒíƒœë¥¼ ì˜ë¯¸
+			return 0xFF00;	// ì‹¤ì œë¡œ ì–´ë–¤ switchê°€ ëˆŒë ¤ì§€ê³  ìˆëŠ” ìƒíƒœì„ì—ë„ ë¶ˆêµ¬í•˜ê³ , ì…ë ¥ëœ switchê°€ ì—†ë‹¤ê³  return (ì†ì„ ë–¼ì§€ ì•Šìœ¼ë©´ í•œ ë²ˆ ëˆ„ë¥¸ ê²ƒìœ¼ë¡œ ê°„ì£¼í•˜ì§€ ìœ„í•´ì„œ)
+      		else				// key_flag=0: ì´ ë¬¸ì¥ì‹¤í–‰ì „ê¹Œì§€ ì–´ë–¤ switchë„ ëˆŒë ¤ì§€ì§€ ì•Šì•˜ê³ , ìƒˆë¡œìš´ switchê°€ ë°©ê¸ˆ ëˆŒë ¤ì§„ ìƒíƒœì„ì„ ì˜ë¯¸
+		{	key_flag = 1;	// ì–´ë–¤ switchê°€ ìƒˆë¡­ê²Œ ëˆŒë ¤ì§„ ìƒíƒœì„ì„ ì €ì¥
+ 			return key;		// í˜„ì¬ì˜ key ìƒíƒœ( IDR.8~15 ) ì •ë³´ë¥¼ return 
+						//   (ì˜ˆ) key= 0xFE00(0b1111 1110 0000 0000) : SW0 ëˆ„ë¦„
+						//   (ì˜ˆ) key= 0xFD00(0b1111 1101 0000 0000) : SW1 ëˆ„ë¦„ .....
+						//   (ì˜ˆ) key= 0x7F00(0b0111 1111 0000 0000) : SW7 ëˆ„ë¦„
 		}
 	}
 }
 
-/* GPIO ( GPIOG(LED), GPIOH(Switch), GPIOF(Buzzer) ) ÃÊ±â ¼³Á¤	*/
+/* GPIO ( GPIOG(LED), GPIOH(Switch), GPIOF(Buzzer) ) ì´ˆê¸° ì„¤ì •	*/
 void _GPIO_Init(void)
 {
-// GPIO G(0~7)(LED) mode ¼³Á¤ : Output mode
+// GPIO G(0~7)(LED) mode ì„¤ì • : Output mode
 	RCC->AHB1ENR	|=  0x00000040;	// RCC->AHB1ENR.6 : GPIOG Clock Enable (bit#6 : '1')			
 
-	GPIOG->MODER &= 0xFFFF0000;	// GPIOG 0~7 pinÀÇ mode Á¤ÀÇºñÆ®(°¢ ÇÉ´ç 2ºñÆ®): Clear (0b00)
-							// 0b 1111 1111 1111 1111 0000 0000 0000 0000 (0~15¹ø ºñÆ®¸¸ '0', 16~31¹ø ºñÆ®´Â Àü »óÅÂ À¯Áö)
-							// mode ¼³Á¤ 2ºñÆ®°¡ 0b00 ÀÎ °ÍÀº ±× ÇÉÀÌ GPIO input mode(default, Áï resetÈÄ ±âº»»óÅÂÀÓ)ÀÓÀ» ÀÇ¹Ì
-							// * MODER ·¹Áö½ºÅÍÀÇ 0~15¹ø ºñÆ®¸¦ ¸ğµÎ '0'À¸·Î clearÇÏ´Â ÀÌÀ¯:  
-							//	MCU±¸µ¿ °úÁ¤Áß ÇØ´ç ºñÆ®¿¡ ¿øÄ¡ ¾ÊÀº(¾²·¹±â) °ªÀÌ ÀÖÀ» ¼ö ÀÖ±â ‹š¹®¿¡ 
-							//	ÇØ´ç ºñÆ®¿¡ »õ·Î¿î °ªÀ» writeÇÏ±â Àü¿¡ ¾²·¹±â °ªÀ» ¸ğµÎ Áö¿ì´Â °ÍÀÓ.  
-	GPIOG->MODER |=  0x00005555;	// GPIOG 0~7 pinÀÇ ¸ğµå¸¦ GPIO output mode·Î Á¤ÀÇ: Output mode (0b01)						
+	GPIOG->MODER &= 0xFFFF0000;	// GPIOG 0~7 pinì˜ mode ì •ì˜ë¹„íŠ¸(ê° í•€ë‹¹ 2ë¹„íŠ¸): Clear (0b00)
+							// 0b 1111 1111 1111 1111 0000 0000 0000 0000 (0~15ë²ˆ ë¹„íŠ¸ë§Œ '0', 16~31ë²ˆ ë¹„íŠ¸ëŠ” ì „ ìƒíƒœ ìœ ì§€)
+							// mode ì„¤ì • 2ë¹„íŠ¸ê°€ 0b00 ì¸ ê²ƒì€ ê·¸ í•€ì´ GPIO input mode(default, ì¦‰ resetí›„ ê¸°ë³¸ìƒíƒœì„)ì„ì„ ì˜ë¯¸
+							// * MODER ë ˆì§€ìŠ¤í„°ì˜ 0~15ë²ˆ ë¹„íŠ¸ë¥¼ ëª¨ë‘ '0'ìœ¼ë¡œ clearí•˜ëŠ” ì´ìœ :  
+							//	MCUêµ¬ë™ ê³¼ì •ì¤‘ í•´ë‹¹ ë¹„íŠ¸ì— ì›ì¹˜ ì•Šì€(ì“°ë ˆê¸°) ê°’ì´ ìˆì„ ìˆ˜ ìˆê¸° ë–„ë¬¸ì— 
+							//	í•´ë‹¹ ë¹„íŠ¸ì— ìƒˆë¡œìš´ ê°’ì„ writeí•˜ê¸° ì „ì— ì“°ë ˆê¸° ê°’ì„ ëª¨ë‘ ì§€ìš°ëŠ” ê²ƒì„.  
+	GPIOG->MODER |=  0x00005555;	// GPIOG 0~7 pinì˜ ëª¨ë“œë¥¼ GPIO output modeë¡œ ì •ì˜: Output mode (0b01)						
 							// 0b 0000 0000 0000 0000 0101 0101 0101 0101
-							// mode ¼³Á¤ 2ºñÆ®°¡ 0b01 ÀÎ °ÍÀº ±× ÇÉÀÌ GPIO output modeÀÓÀ» ÀÇ¹Ì
+							// mode ì„¤ì • 2ë¹„íŠ¸ê°€ 0b01 ì¸ ê²ƒì€ ê·¸ í•€ì´ GPIO output modeì„ì„ ì˜ë¯¸
 
-	GPIOG->OTYPER	&= ~0x00FF;	// GPIOG 0~7ÇÉÀÇ Ãâ·Â Å¸ÀÔÀ» Push-pull·Î ¼³Á¤ (GP8~15ÀÇ Ãâ·ÂÅ¸ÀÔ: reset state·Î À¯Áö)		
-							// GPIOG 0~7 ÇÉÀ»  Push-pull »óÅÂ·Î ÇÏ±â À§ÇØ, OTYPER ·¹Áö½ºÅÍÀÇ 0~7¹ø ºñÆ®¸¦ '0'À¸·Î ÇÔ
-							// ~0x00FF : ~0b0000 0000 1111 1111 = 0b1111 1111 0000 0000 (0~7¹ø ºñÆ®¸¸ '0', 8~15¹ø ºñÆ®´Â Àü »óÅÂ À¯Áö)
+	GPIOG->OTYPER	&= ~0x00FF;	// GPIOG 0~7í•€ì˜ ì¶œë ¥ íƒ€ì…ì„ Push-pullë¡œ ì„¤ì • (GP8~15ì˜ ì¶œë ¥íƒ€ì…: reset stateë¡œ ìœ ì§€)		
+							// GPIOG 0~7 í•€ì„  Push-pull ìƒíƒœë¡œ í•˜ê¸° ìœ„í•´, OTYPER ë ˆì§€ìŠ¤í„°ì˜ 0~7ë²ˆ ë¹„íŠ¸ë¥¼ '0'ìœ¼ë¡œ í•¨
+							// ~0x00FF : ~0b0000 0000 1111 1111 = 0b1111 1111 0000 0000 (0~7ë²ˆ ë¹„íŠ¸ë§Œ '0', 8~15ë²ˆ ë¹„íŠ¸ëŠ” ì „ ìƒíƒœ ìœ ì§€)
 
-	GPIOG->OSPEEDR &= ~0x0000FFFF;	// GPIOG 0~7ÇÉÀÇ Ãâ·Â½ÅÈ£ ½ºÇÇµå ¼³Á¤ : OSPEEDR ÇØ´ç bit Clear (0b00)
-								// GPIOG 0~7 ÇÉÀÇ Ãâ·Â½ÅÈ£ ½ºÇÇµå ¼³Á¤À» À§ÇØ OSPEEDR ·¹Áö½ºÅÍÀÇ 0~15¹ø ºñÆ®¸¦ '0'À¸·Î ÇÔ
+	GPIOG->OSPEEDR &= ~0x0000FFFF;	// GPIOG 0~7í•€ì˜ ì¶œë ¥ì‹ í˜¸ ìŠ¤í”¼ë“œ ì„¤ì • : OSPEEDR í•´ë‹¹ bit Clear (0b00)
+								// GPIOG 0~7 í•€ì˜ ì¶œë ¥ì‹ í˜¸ ìŠ¤í”¼ë“œ ì„¤ì •ì„ ìœ„í•´ OSPEEDR ë ˆì§€ìŠ¤í„°ì˜ 0~15ë²ˆ ë¹„íŠ¸ë¥¼ '0'ìœ¼ë¡œ í•¨
 								// ~0x0000FFFF : ~0b0000 0000 0000 0000 1111 1111 1111 1111 = 0b1111 1111 1111 1111 0000 0000 0000 0000 
-								// 			(0~15¹ø ºñÆ®¸¸ '0', 16~31¹ø ºñÆ®´Â Àü »óÅÂ À¯Áö)
-	GPIOG->OSPEEDR |=  0x00005555;	// GPIOG 0~7ÇÉÀÇ Ãâ·Â½ÅÈ£ ½ºÇÇµå ¼³Á¤ : Output speed 25MHZ Medium speed 
+								// 			(0~15ë²ˆ ë¹„íŠ¸ë§Œ '0', 16~31ë²ˆ ë¹„íŠ¸ëŠ” ì „ ìƒíƒœ ìœ ì§€)
+	GPIOG->OSPEEDR |=  0x00005555;	// GPIOG 0~7í•€ì˜ ì¶œë ¥ì‹ í˜¸ ìŠ¤í”¼ë“œ ì„¤ì • : Output speed 25MHZ Medium speed 
 								// 0b 0000 0000 0000 0000 0101 0101 0101 0101
-								// Speed ¼³Á¤ 2ºñÆ®°¡ 0b01 ÀÎ °ÍÀº ±× ÇÉÀÌ GPIO output speed 25MHZ ·Î ÇÔÀ» ÀÇ¹Ì
+								// Speed ì„¤ì • 2ë¹„íŠ¸ê°€ 0b01 ì¸ ê²ƒì€ ê·¸ í•€ì´ GPIO output speed 25MHZ ë¡œ í•¨ì„ ì˜ë¯¸
 	// PUPDR : Default (floating) 
     
-// GPIO H(8~15)(SW) mode ¼³Á¤ : Input mode
+// GPIO H(8~15)(SW) mode ì„¤ì • : Input mode
 	RCC->AHB1ENR	|=  0x00000080;	// RCC->AHB1ENR.7 : GPIOH Clock Enable (bit#7 : '1')							
 	GPIOH->MODER &= ~0x0000FFFF; // ~0xFFFF0000= 0x0000FFFF
-							// GPIOH 8~15 pinÀÇ mode Á¤ÀÇºñÆ®(°¢ ÇÉ´ç 2ºñÆ®): Clear (0b00) Áï,  Input mode (reset state)	
-							// 0b 0000 0000 0000 0000 1111 1111 1111 1111 (16~31¹ø ºñÆ®¸¸ '0', 0~15¹ø ºñÆ®´Â Àü »óÅÂ À¯Áö)
-							// mode ¼³Á¤ 2ºñÆ®°¡ 0b00 ÀÎ °ÍÀº ±× ÇÉÀÌ GPIO input mode(default, Áï resetÈÄ ±âº»»óÅÂÀÓ)ÀÓÀ» ÀÇ¹Ì
+							// GPIOH 8~15 pinì˜ mode ì •ì˜ë¹„íŠ¸(ê° í•€ë‹¹ 2ë¹„íŠ¸): Clear (0b00) ì¦‰,  Input mode (reset state)	
+							// 0b 0000 0000 0000 0000 1111 1111 1111 1111 (16~31ë²ˆ ë¹„íŠ¸ë§Œ '0', 0~15ë²ˆ ë¹„íŠ¸ëŠ” ì „ ìƒíƒœ ìœ ì§€)
+							// mode ì„¤ì • 2ë¹„íŠ¸ê°€ 0b00 ì¸ ê²ƒì€ ê·¸ í•€ì´ GPIO input mode(default, ì¦‰ resetí›„ ê¸°ë³¸ìƒíƒœì„)ì„ì„ ì˜ë¯¸
 			
 	GPIOH->PUPDR 	&= ~0xFFFF0000; // ~0xFFFF0000= 0x0000FFFF
-							// GPIOH 8~15 pinÀÇ ÇÉ ³»ºÎÀÇ pull up/down ÀúÇ× »ç¿ë À¯¹« ÁöÁ¤(°¢ ÇÉ´ç 2ºñÆ®) 
-							//  ÇØ´ç ÇÉÀÇ ºñÆ®µéÀÌ 0b00 ÀÎ °æ¿ì: ÇÉ³»ºÎ°¡ Floating input (Áï, No Pull-up, pull-down, reset state)ÀÓÀ» ÀÇ¹Ì
+							// GPIOH 8~15 pinì˜ í•€ ë‚´ë¶€ì˜ pull up/down ì €í•­ ì‚¬ìš© ìœ ë¬´ ì§€ì •(ê° í•€ë‹¹ 2ë¹„íŠ¸) 
+							//  í•´ë‹¹ í•€ì˜ ë¹„íŠ¸ë“¤ì´ 0b00 ì¸ ê²½ìš°: í•€ë‚´ë¶€ê°€ Floating input (ì¦‰, No Pull-up, pull-down, reset state)ì„ì„ ì˜ë¯¸
 
-// GPIO F.9(Buzzer) mode ¼³Á¤ : Output mode
+// GPIO F.9(Buzzer) mode ì„¤ì • : Output mode
 	RCC->AHB1ENR	|=  0x00000020; 	// RCC->AHB1ENR.5 : GPIOF Clock(bit#5) Enable
-	GPIOF->MODER 	&= ~0x000C0000; // GPIOF 9 pinÀÇ mode Á¤ÀÇºñÆ®(°¢ ÇÉ´ç 2ºñÆ®): Clear (0b00)
+	GPIOF->MODER 	&= ~0x000C0000; // GPIOF 9 pinì˜ mode ì •ì˜ë¹„íŠ¸(ê° í•€ë‹¹ 2ë¹„íŠ¸): Clear (0b00)
 							// ~0x000C0000 = ~0b 0000 0000 0000 1100 0000 0000 0000 0000 = 0b 1111 1111 1111 0011 1111 11111 1111 1111 
-							//	(18,19¹ø ºñÆ®(GPIOF 9 pinÀÇ mode Á¤ÀÇ)¸¸ '0', ±×¿Ü ºñÆ®µéÀº ¸ğµÎ ºñÆ®´Â Àü »óÅÂ À¯Áö)
-							// mode ¼³Á¤ 2ºñÆ®°¡ 0b00 ÀÎ °ÍÀº ±× ÇÉÀÌ GPIO input mode(default, Áï resetÈÄ ±âº»»óÅÂÀÓ)ÀÓÀ» ÀÇ¹Ì
-	GPIOF->MODER 	|= 0x00040000;	// GPIOF 9 pinÀÇ ¸ğµå¸¦ GPIO output mode·Î Á¤ÀÇ: Output mode (0b01)						
+							//	(18,19ë²ˆ ë¹„íŠ¸(GPIOF 9 pinì˜ mode ì •ì˜)ë§Œ '0', ê·¸ì™¸ ë¹„íŠ¸ë“¤ì€ ëª¨ë‘ ë¹„íŠ¸ëŠ” ì „ ìƒíƒœ ìœ ì§€)
+							// mode ì„¤ì • 2ë¹„íŠ¸ê°€ 0b00 ì¸ ê²ƒì€ ê·¸ í•€ì´ GPIO input mode(default, ì¦‰ resetí›„ ê¸°ë³¸ìƒíƒœì„)ì„ì„ ì˜ë¯¸
+	GPIOF->MODER 	|= 0x00040000;	// GPIOF 9 pinì˜ ëª¨ë“œë¥¼ GPIO output modeë¡œ ì •ì˜: Output mode (0b01)						
 							// 0b 0000 0000 0000 0100 0000 0000 0000 0000
-							// mode ¼³Á¤ 2ºñÆ®(18,19¹ø ºñÆ®(GPIOF 9 pinÀÇ mode Á¤ÀÇ)°¡ 0b01 ÀÎ °ÍÀº ±× ÇÉÀÌ GPIO output modeÀÓÀ» ÀÇ¹Ì
+							// mode ì„¤ì • 2ë¹„íŠ¸(18,19ë²ˆ ë¹„íŠ¸(GPIOF 9 pinì˜ mode ì •ì˜)ê°€ 0b01 ì¸ ê²ƒì€ ê·¸ í•€ì´ GPIO output modeì„ì„ ì˜ë¯¸
 				
-	GPIOF->OTYPER 	&= ~0x0200;	// GPIOF 9ÇÉÀÇ Ãâ·Â Å¸ÀÔÀ» Push-pull·Î ¼³Á¤ (±×¿ÜÇÉÀÇ Ãâ·ÂÅ¸ÀÔ: reset state·Î À¯Áö)		
-							// GPIOF 9ÇÉÀ» Push-pull »óÅÂ·Î ÇÏ±â À§ÇØ, OTYPER ·¹Áö½ºÅÍÀÇ 9¹ø ºñÆ®¸¦ '0'À¸·Î ÇÔ
-							// ~0x0200 : ~0b0000 0010 0000 0000 = 0b1111 1101 1111 11111 (9¹ø ºñÆ®¸¸ '0', ±×¿Ü ºñÆ®µéÀº Àü »óÅÂ À¯Áö)
-	GPIOF->OSPEEDR &= ~0x000C0000;	// GPIOF 9ÇÉÀÇ Ãâ·Â½ÅÈ£ ½ºÇÇµå ¼³Á¤ : OSPEEDR ÇØ´ç bit Clear (0b00)
-								// GPIOF 9ÇÉÀÇ Ãâ·Â½ÅÈ£ ½ºÇÇµå ¼³Á¤À» À§ÇØ OSPEEDR ·¹Áö½ºÅÍÀÇ 18,19¹ø ºñÆ®¸¦ '0'À¸·Î ÇÔ
+	GPIOF->OTYPER 	&= ~0x0200;	// GPIOF 9í•€ì˜ ì¶œë ¥ íƒ€ì…ì„ Push-pullë¡œ ì„¤ì • (ê·¸ì™¸í•€ì˜ ì¶œë ¥íƒ€ì…: reset stateë¡œ ìœ ì§€)		
+							// GPIOF 9í•€ì„ Push-pull ìƒíƒœë¡œ í•˜ê¸° ìœ„í•´, OTYPER ë ˆì§€ìŠ¤í„°ì˜ 9ë²ˆ ë¹„íŠ¸ë¥¼ '0'ìœ¼ë¡œ í•¨
+							// ~0x0200 : ~0b0000 0010 0000 0000 = 0b1111 1101 1111 11111 (9ë²ˆ ë¹„íŠ¸ë§Œ '0', ê·¸ì™¸ ë¹„íŠ¸ë“¤ì€ ì „ ìƒíƒœ ìœ ì§€)
+	GPIOF->OSPEEDR &= ~0x000C0000;	// GPIOF 9í•€ì˜ ì¶œë ¥ì‹ í˜¸ ìŠ¤í”¼ë“œ ì„¤ì • : OSPEEDR í•´ë‹¹ bit Clear (0b00)
+								// GPIOF 9í•€ì˜ ì¶œë ¥ì‹ í˜¸ ìŠ¤í”¼ë“œ ì„¤ì •ì„ ìœ„í•´ OSPEEDR ë ˆì§€ìŠ¤í„°ì˜ 18,19ë²ˆ ë¹„íŠ¸ë¥¼ '0'ìœ¼ë¡œ í•¨
 								// ~0x000C0000 = ~0b 0000 0000 0000 1100 0000 0000 0000 0000 = 0b 1111 1111 1111 0011 1111 11111 1111 1111 
-								//	(18,19¹ø ºñÆ®(GPIOF 9 pinÀÇ mode Á¤ÀÇ)¸¸ '0', ±×¿Ü ºñÆ®µéÀº ¸ğµÎ ºñÆ®´Â Àü »óÅÂ À¯Áö)
- 	GPIOF->OSPEEDR |= 0x00040000;	// GPIOF 9ÇÉÀÇ Ãâ·Â½ÅÈ£ ½ºÇÇµå ¼³Á¤ : Output speed 25MHZ Medium speed 
+								//	(18,19ë²ˆ ë¹„íŠ¸(GPIOF 9 pinì˜ mode ì •ì˜)ë§Œ '0', ê·¸ì™¸ ë¹„íŠ¸ë“¤ì€ ëª¨ë‘ ë¹„íŠ¸ëŠ” ì „ ìƒíƒœ ìœ ì§€)
+ 	GPIOF->OSPEEDR |= 0x00040000;	// GPIOF 9í•€ì˜ ì¶œë ¥ì‹ í˜¸ ìŠ¤í”¼ë“œ ì„¤ì • : Output speed 25MHZ Medium speed 
 							// 0b 0000 0000 0000 0100 0000 0000 0000 0000
-							// Speed ¼³Á¤ 2ºñÆ®°¡ 0b01 ÀÎ °ÍÀº ±× ÇÉÀÌ GPIO output speed 25MHZ ·Î ÇÔÀ» ÀÇ¹Ì
+							// Speed ì„¤ì • 2ë¹„íŠ¸ê°€ 0b01 ì¸ ê²ƒì€ ê·¸ í•€ì´ GPIO output speed 25MHZ ë¡œ í•¨ì„ ì˜ë¯¸
 }	
 
-/* ºÎÀú ¼Ò¸® ¹ß»ıÇÏ´Â ·çÆ¾ */
+/* ë¶€ì € ì†Œë¦¬ ë°œìƒí•˜ëŠ” ë£¨í‹´ */
 /* Buzzer: Beep for 30 ms 
-	¼Ò¸®Å©±â º¯°æ: DelayMS ½Ã°£ Á¶Á¤  */
+	ì†Œë¦¬í¬ê¸° ë³€ê²½: DelayMS ì‹œê°„ ì¡°ì •  */
 void BEEP(void)			
 { 	
 	GPIOF->ODR |=  0x0200;	// PF9 'H' : Buzzer on
@@ -260,8 +260,8 @@ void DelayUS(unsigned short wUS)
 }
 
 /**************************************************************************
-// º¸Ãæ ¼³¸íÀÚ·á
-// ´ÙÀ½Àº stm32f4xx.h¿¡ ÀÖ´Â RCC°ü·Ã ÁÖ¿ä ¼±¾ğ¹®ÀÓ 
+// ë³´ì¶© ì„¤ëª…ìë£Œ
+// ë‹¤ìŒì€ stm32f4xx.hì— ìˆëŠ” RCCê´€ë ¨ ì£¼ìš” ì„ ì–¸ë¬¸ì„ 
 #define PERIPH_BASE           ((uint32_t)0x40000000) // Peripheral base address in the alias region                         
 
 // Peripheral memory map  

@@ -1,136 +1,136 @@
 ////////////////////////////////////////////////////////////
-// °úÁ¦¸í: TP. ¿¤¸®º£ÀÌÅÍ Á¦¾î±â
-// °úÁ¦°³¿ä: ¸ñÇ¥ÃşÀ» ÀÔ·ÂÇÏ°í µ¿ÀÛÀ» ½ÇÇàÇÏ¸é ¿¤¸®º£ÀÌÅÍ°¡ ¸ñÇ¥Ãş±îÁö ÀÌµ¿ÇÏ´Â ÇÁ·Î±×·¥
-// EXTI¸¦ »ç¿ëÇÏ¿© NAVI¿Í SWÀÇ ÀÔ·ÂÀ» ¹ŞÀ½
-// »ç¿ëÇÑ ÇÏµå¿ş¾î(±â´É): GPIO, RCC, GLCD, EXTI, Joy-stick, FRAM 
-// Á¦ÃâÀÏ: 2026. 6. 6
-// ÀÌ¸§: ÀÌÁÖÇö
+// ê³¼ì œëª…: TP. ì—˜ë¦¬ë² ì´í„° ì œì–´ê¸°
+// ê³¼ì œê°œìš”: ëª©í‘œì¸µì„ ì…ë ¥í•˜ê³  ë™ì‘ì„ ì‹¤í–‰í•˜ë©´ ì—˜ë¦¬ë² ì´í„°ê°€ ëª©í‘œì¸µê¹Œì§€ ì´ë™í•˜ëŠ” í”„ë¡œê·¸ë¨
+// EXTIë¥¼ ì‚¬ìš©í•˜ì—¬ NAVIì™€ SWì˜ ì…ë ¥ì„ ë°›ìŒ
+// ì‚¬ìš©í•œ í•˜ë“œì›¨ì–´(ê¸°ëŠ¥): GPIO, RCC, GLCD, EXTI, Joy-stick, FRAM 
+// ì œì¶œì¼: 2026. 6. 6
+// ì´ë¦„: ì´ì£¼í˜„
 ///////////////////////////////////////////////////////////////
 
 //*************************************************//
-// EXTI ¿ªÇÒ(EXTI7, 15)
-// NAVI_DOWN(PI7) ÀÔ·Â: ÀÔ·Â: EXTI7 ¹ß»ı, ÀÌµ¿ Áß Pause ¸ğµå È°¼ºÈ­, ºÎÀú 2È¸ ÈÄ 3ÃÊ Á¤Áö
-// SW0(PH8) ÀÔ·Â: ºÎÀú 1È¸ ÈÄ, LED0 ON, LCDÀÇ FL¿¡ BÇ¥½Ã
-// SW1(PH9) ÀÔ·Â: ºÎÀú 1È¸ ÈÄ, LED1 ON, LCDÀÇ FL¿¡ 1Ç¥½Ã
-// SW2(PH10) ÀÔ·Â: ºÎÀú 1È¸ ÈÄ, LED2 ON, LCDÀÇ FL¿¡ 2Ç¥½Ã
-// SW3(PH11) ÀÔ·Â: ºÎÀú 1È¸ ÈÄ, LED3 ON, LCDÀÇ FL¿¡ 3Ç¥½Ã
-// SW4(PH12) ÀÔ·Â: ºÎÀú 1È¸ ÈÄ, LED4 ON, LCDÀÇ FL¿¡ 4Ç¥½Ã
-// SW5(PH13) ÀÔ·Â: ºÎÀú 1È¸ ÈÄ, LED5 ON, LCDÀÇ FL¿¡ 5Ç¥½Ã
-// SW7(PH15) ÀÔ·Â: EXTI15 ¹ß»ı, µ¿ÀÛ ¸ğµå È°¼ºÈ­, ºÎÀú 2È¸, ¼±ÅÃÇÑ ÃşÀ¸·Î µ¿ÀÛ
+// EXTI ì—­í• (EXTI7, 15)
+// NAVI_DOWN(PI7) ì…ë ¥: ì…ë ¥: EXTI7 ë°œìƒ, ì´ë™ ì¤‘ Pause ëª¨ë“œ í™œì„±í™”, ë¶€ì € 2íšŒ í›„ 3ì´ˆ ì •ì§€
+// SW0(PH8) ì…ë ¥: ë¶€ì € 1íšŒ í›„, LED0 ON, LCDì˜ FLì— Bí‘œì‹œ
+// SW1(PH9) ì…ë ¥: ë¶€ì € 1íšŒ í›„, LED1 ON, LCDì˜ FLì— 1í‘œì‹œ
+// SW2(PH10) ì…ë ¥: ë¶€ì € 1íšŒ í›„, LED2 ON, LCDì˜ FLì— 2í‘œì‹œ
+// SW3(PH11) ì…ë ¥: ë¶€ì € 1íšŒ í›„, LED3 ON, LCDì˜ FLì— 3í‘œì‹œ
+// SW4(PH12) ì…ë ¥: ë¶€ì € 1íšŒ í›„, LED4 ON, LCDì˜ FLì— 4í‘œì‹œ
+// SW5(PH13) ì…ë ¥: ë¶€ì € 1íšŒ í›„, LED5 ON, LCDì˜ FLì— 5í‘œì‹œ
+// SW7(PH15) ì…ë ¥: EXTI15 ë°œìƒ, ë™ì‘ ëª¨ë“œ í™œì„±í™”, ë¶€ì € 2íšŒ, ì„ íƒí•œ ì¸µìœ¼ë¡œ ë™ì‘
 
-#include "stm32f4xx.h"		// stm32F4 ½Ã¸®Áî MCUÀÇ ÇÙ½ÉÀûÀÎ Hardware(Æ¯È÷ Register) Á¤ÀÇ ¹× ÃÊ±âÈ­ header file
-#include "GLCD.h"		// GLCD ÃÊ±âÈ­ ¹× ÁÖ¿ä ¶óÀÌºê·¯¸® ÇÔ¼ö ¼±¾ğ
-#include "FRAM.h"		// FRAM ÃÊ±âÈ­ ¹× ÁÖ¿ä ¶óÀÌºê·¯¸® ÇÔ¼ö ¼±¾ğ
+#include "stm32f4xx.h"		// stm32F4 ì‹œë¦¬ì¦ˆ MCUì˜ í•µì‹¬ì ì¸ Hardware(íŠ¹íˆ Register) ì •ì˜ ë° ì´ˆê¸°í™” header file
+#include "GLCD.h"		// GLCD ì´ˆê¸°í™” ë° ì£¼ìš” ë¼ì´ë¸ŒëŸ¬ë¦¬ í•¨ìˆ˜ ì„ ì–¸
+#include "FRAM.h"		// FRAM ì´ˆê¸°í™” ë° ì£¼ìš” ë¼ì´ë¸ŒëŸ¬ë¦¬ í•¨ìˆ˜ ì„ ì–¸
 
-void _GPIO_Init(void);		// GPIO port ÃÊ±âÈ­ ·çÆ¾
-uint16_t KEY_Scan(void);	// Switch array(Key)Áß ¾î¶² switch°¡ ´­·È´ÂÁö ÆÄ¾ÇÇÏ¿© Ãâ·ÂÇÏ´Â ·çÆ¾
-void BEEP(void);			// ºÎÀú ¼Ò¸® ¹ß»ıÇÏ´Â ·çÆ¾
-void DelayMS(unsigned short wMS);	// ½Ã°£ Áö¿¬ ÇÔ¼ö(ms ´ÜÀ§)
-void DelayUS(unsigned short wUS);		// ½Ã°£ Áö¿¬ ÇÔ¼ö(us ´ÜÀ§)
-void DisplayInitScreen(void);	// GLCD ÃÊ±â È­¸é ½ÇÇà ·çÆ¾
-void _EXTI_Init(void);		// EXTI ÃÊ±âÈ­
-void BarDraw(int start, int finish);		//ÀÌµ¿ÇÏ´Â Ãş¿¡ µû¶ó ¹Ù¸¦ ´Ã¸®´Â ÇÔ¼ö
+void _GPIO_Init(void);		// GPIO port ì´ˆê¸°í™” ë£¨í‹´
+uint16_t KEY_Scan(void);	// Switch array(Key)ì¤‘ ì–´ë–¤ switchê°€ ëˆŒë ¸ëŠ”ì§€ íŒŒì•…í•˜ì—¬ ì¶œë ¥í•˜ëŠ” ë£¨í‹´
+void BEEP(void);			// ë¶€ì € ì†Œë¦¬ ë°œìƒí•˜ëŠ” ë£¨í‹´
+void DelayMS(unsigned short wMS);	// ì‹œê°„ ì§€ì—° í•¨ìˆ˜(ms ë‹¨ìœ„)
+void DelayUS(unsigned short wUS);		// ì‹œê°„ ì§€ì—° í•¨ìˆ˜(us ë‹¨ìœ„)
+void DisplayInitScreen(void);	// GLCD ì´ˆê¸° í™”ë©´ ì‹¤í–‰ ë£¨í‹´
+void _EXTI_Init(void);		// EXTI ì´ˆê¸°í™”
+void BarDraw(int start, int finish);		//ì´ë™í•˜ëŠ” ì¸µì— ë”°ë¼ ë°”ë¥¼ ëŠ˜ë¦¬ëŠ” í•¨ìˆ˜
 
-unsigned char BNo, TNo, src_floor = 1, dst_floor=1;	//B¿Í 5Ãş¿¡ µµ´ŞÇÑ È½¼ö¸¦ ÀúÀåÇÏ´Â º¯¼ö, ÇöÀç Ãş¼ö¿Í ¸ñÇ¥ Ãş¼ö¸¦ ÀúÀåÇÏ´Â º¯¼ö
+unsigned char BNo, TNo, src_floor = 1, dst_floor=1;	//Bì™€ 5ì¸µì— ë„ë‹¬í•œ íšŸìˆ˜ë¥¼ ì €ì¥í•˜ëŠ” ë³€ìˆ˜, í˜„ì¬ ì¸µìˆ˜ì™€ ëª©í‘œ ì¸µìˆ˜ë¥¼ ì €ì¥í•˜ëŠ” ë³€ìˆ˜
 
 int main(void)
 {
-	_GPIO_Init();	// GPIO (LED, SW, Buzzer, Navi_SW) ÃÊ±âÈ­
-	LCD_Init();		// GLCD ¸ğµâ ÃÊ±âÈ­
-	DelayMS(10);	// GLCD ¾ÈÁ¤È­¸¦ À§ÇÑ delay ½Ã°£(ÇÊ¼ö ¾Æ´Ô)
-	_EXTI_Init();		// EXTI ÃÊ±âÈ­
+	_GPIO_Init();	// GPIO (LED, SW, Buzzer, Navi_SW) ì´ˆê¸°í™”
+	LCD_Init();		// GLCD ëª¨ë“ˆ ì´ˆê¸°í™”
+	DelayMS(10);	// GLCD ì•ˆì •í™”ë¥¼ ìœ„í•œ delay ì‹œê°„(í•„ìˆ˜ ì•„ë‹˜)
+	_EXTI_Init();		// EXTI ì´ˆê¸°í™”
 	
-	Fram_Init();			// FRAM ÃÊ±âÈ­ H/W ÃÊ±âÈ­
-	Fram_Status_Config();	// FRAM ÃÊ±âÈ­ S/W ÃÊ±âÈ­
+	Fram_Init();			// FRAM ì´ˆê¸°í™” H/W ì´ˆê¸°í™”
+	Fram_Status_Config();	// FRAM ì´ˆê¸°í™” S/W ì´ˆê¸°í™”
 	
-	BEEP();		//ÃÊ±â »óÅÂ ºÎÀú 1È¸
-	GPIOG->ODR |= 0x0002;		//ÃÊ±â LED1 ON
-	if ( Fram_Read(605) > 9 || Fram_Read(605)<0)		// FRAM 605¹øÁö¿¡¼­ µ¥ÀÌÅÍ readÇÑ ÈÄ, 10 ÀÌ»ó(¿À·ù)ÀÌ¸é 0À¸·Î ÃÊ±âÈ­ 
+	BEEP();		//ì´ˆê¸° ìƒíƒœ ë¶€ì € 1íšŒ
+	GPIOG->ODR |= 0x0002;		//ì´ˆê¸° LED1 ON
+	if ( Fram_Read(605) > 9 || Fram_Read(605)<0)		// FRAM 605ë²ˆì§€ì—ì„œ ë°ì´í„° readí•œ í›„, 10 ì´ìƒ(ì˜¤ë¥˜)ì´ë©´ 0ìœ¼ë¡œ ì´ˆê¸°í™” 
 		BNo= 0;
 	else 
-		BNo= Fram_Read(605);	//  FRAM 605¹øÁö¿¡¼­ µ¥ÀÌÅÍ read (0~9)
+		BNo= Fram_Read(605);	//  FRAM 605ë²ˆì§€ì—ì„œ ë°ì´í„° read (0~9)
  
-	if ( Fram_Read(606) > 9 || Fram_Read(606)<0)		// FRAM 606¹øÁö¿¡¼­ µ¥ÀÌÅÍ readÇÑ ÈÄ, 10ÀÌ»ó(¿À·ù)ÀÌ¸é 0À¸·Î ÃÊ±âÈ­ 
+	if ( Fram_Read(606) > 9 || Fram_Read(606)<0)		// FRAM 606ë²ˆì§€ì—ì„œ ë°ì´í„° readí•œ í›„, 10ì´ìƒ(ì˜¤ë¥˜)ì´ë©´ 0ìœ¼ë¡œ ì´ˆê¸°í™” 
 		TNo= 0;
 	else 
-		TNo= Fram_Read(606);	//  FRAM 606¹øÁö¿¡¼­ µ¥ÀÌÅÍ read (0~9)
-	DisplayInitScreen();	// GLCD ÃÊ±âÈ­¸é
+		TNo= Fram_Read(606);	//  FRAM 606ë²ˆì§€ì—ì„œ ë°ì´í„° read (0~9)
+	DisplayInitScreen();	// GLCD ì´ˆê¸°í™”ë©´
 	
     while(1)
 	{
 		switch(KEY_Scan())
 		{
 			case 0xFE00 : 
-				BEEP();	//½ºÀ§Ä¡ ÀÔ·Â ½Ã ºÎÀú 1È¸
-				if(src_floor != 0)	//ÇöÀç Ãş°ú µ¿ÀÏÇÑ Ãş ÀÔ·Â½Ã ¹«½Ã
+				BEEP();	//ìŠ¤ìœ„ì¹˜ ì…ë ¥ ì‹œ ë¶€ì € 1íšŒ
+				if(src_floor != 0)	//í˜„ì¬ ì¸µê³¼ ë™ì¼í•œ ì¸µ ì…ë ¥ì‹œ ë¬´ì‹œ
 				{
-					GPIOG->ODR &= 0x0000;		//¸ğµç LED OFF
-					dst_floor = 0;		//¸ñÇ¥Ãş ¼³Á¤
-					LCD_SetTextColor(RGB_RED);	//±ÛÀÚ»ö : RED
-					LCD_DisplayText(2, 6, "B");		//¸ñÇ¥ Ãş Ç¥½Ã	
-					GPIOG->ODR |= 0x0001;		//¸ñÇ¥ Ãş LED ON
+					GPIOG->ODR &= 0x0000;		//ëª¨ë“  LED OFF
+					dst_floor = 0;		//ëª©í‘œì¸µ ì„¤ì •
+					LCD_SetTextColor(RGB_RED);	//ê¸€ììƒ‰ : RED
+					LCD_DisplayText(2, 6, "B");		//ëª©í‘œ ì¸µ í‘œì‹œ	
+					GPIOG->ODR |= 0x0001;		//ëª©í‘œ ì¸µ LED ON
 				}
 				break;
 			case 0xFD00 : 
-				BEEP();	//½ºÀ§Ä¡ ÀÔ·Â ½Ã ºÎÀú 1È¸
-				if(src_floor != 1)	//ÇöÀç Ãş°ú µ¿ÀÏÇÑ Ãş ÀÔ·Â½Ã ¹«½Ã
+				BEEP();	//ìŠ¤ìœ„ì¹˜ ì…ë ¥ ì‹œ ë¶€ì € 1íšŒ
+				if(src_floor != 1)	//í˜„ì¬ ì¸µê³¼ ë™ì¼í•œ ì¸µ ì…ë ¥ì‹œ ë¬´ì‹œ
 				{
-					GPIOG->ODR &= 0x0000;		//¸ğµç LED OFF
-					dst_floor = 1;		//¸ñÇ¥Ãş ¼³Á¤
-					LCD_SetTextColor(RGB_RED);	//±ÛÀÚ»ö : RED
-					LCD_DisplayText(2, 6, "1");		//¸ñÇ¥ Ãş Ç¥½Ã	
-					GPIOG->ODR |= 0x0002;		//¸ñÇ¥ Ãş LED ON
+					GPIOG->ODR &= 0x0000;		//ëª¨ë“  LED OFF
+					dst_floor = 1;		//ëª©í‘œì¸µ ì„¤ì •
+					LCD_SetTextColor(RGB_RED);	//ê¸€ììƒ‰ : RED
+					LCD_DisplayText(2, 6, "1");		//ëª©í‘œ ì¸µ í‘œì‹œ	
+					GPIOG->ODR |= 0x0002;		//ëª©í‘œ ì¸µ LED ON
 				}
 				break;
 			case 0xFB00 : 	
-				BEEP();	//½ºÀ§Ä¡ ÀÔ·Â ½Ã ºÎÀú 1È¸
-				if(src_floor != 2)	//ÇöÀç Ãş°ú µ¿ÀÏÇÑ Ãş ÀÔ·Â½Ã ¹«½Ã
+				BEEP();	//ìŠ¤ìœ„ì¹˜ ì…ë ¥ ì‹œ ë¶€ì € 1íšŒ
+				if(src_floor != 2)	//í˜„ì¬ ì¸µê³¼ ë™ì¼í•œ ì¸µ ì…ë ¥ì‹œ ë¬´ì‹œ
 				{
-					GPIOG->ODR &= 0x0000;		//¸ğµç LED OFF
-					dst_floor = 2;		//¸ñÇ¥Ãş ¼³Á¤
-					LCD_SetTextColor(RGB_RED);	//±ÛÀÚ»ö : RED
-					LCD_DisplayText(2, 6, "2");		//¸ñÇ¥ Ãş Ç¥½Ã	
-					GPIOG->ODR |= 0x0004;		//¸ñÇ¥ Ãş LED ON
+					GPIOG->ODR &= 0x0000;		//ëª¨ë“  LED OFF
+					dst_floor = 2;		//ëª©í‘œì¸µ ì„¤ì •
+					LCD_SetTextColor(RGB_RED);	//ê¸€ììƒ‰ : RED
+					LCD_DisplayText(2, 6, "2");		//ëª©í‘œ ì¸µ í‘œì‹œ	
+					GPIOG->ODR |= 0x0004;		//ëª©í‘œ ì¸µ LED ON
 				}
 				break;
 			case 0xF700 : 
-				BEEP();	//½ºÀ§Ä¡ ÀÔ·Â ½Ã ºÎÀú 1È¸
-				if(src_floor != 3)	//ÇöÀç Ãş°ú µ¿ÀÏÇÑ Ãş ÀÔ·Â½Ã ¹«½Ã
+				BEEP();	//ìŠ¤ìœ„ì¹˜ ì…ë ¥ ì‹œ ë¶€ì € 1íšŒ
+				if(src_floor != 3)	//í˜„ì¬ ì¸µê³¼ ë™ì¼í•œ ì¸µ ì…ë ¥ì‹œ ë¬´ì‹œ
 				{
-					GPIOG->ODR &= 0x0000;		//¸ğµç LED OFF
-					dst_floor = 3;		//¸ñÇ¥Ãş ¼³Á¤
-					LCD_SetTextColor(RGB_RED);	//±ÛÀÚ»ö : RED
-					LCD_DisplayText(2, 6, "3");		//¸ñÇ¥ Ãş Ç¥½Ã	
-					GPIOG->ODR |= 0x0008;		//¸ñÇ¥ Ãş LED ON
+					GPIOG->ODR &= 0x0000;		//ëª¨ë“  LED OFF
+					dst_floor = 3;		//ëª©í‘œì¸µ ì„¤ì •
+					LCD_SetTextColor(RGB_RED);	//ê¸€ììƒ‰ : RED
+					LCD_DisplayText(2, 6, "3");		//ëª©í‘œ ì¸µ í‘œì‹œ	
+					GPIOG->ODR |= 0x0008;		//ëª©í‘œ ì¸µ LED ON
 				}
 				break;
 			case 0xEF00 : 
-				BEEP();	//½ºÀ§Ä¡ ÀÔ·Â ½Ã ºÎÀú 1È¸
-				if(src_floor != 4)	//ÇöÀç Ãş°ú µ¿ÀÏÇÑ Ãş ÀÔ·Â½Ã ¹«½Ã
+				BEEP();	//ìŠ¤ìœ„ì¹˜ ì…ë ¥ ì‹œ ë¶€ì € 1íšŒ
+				if(src_floor != 4)	//í˜„ì¬ ì¸µê³¼ ë™ì¼í•œ ì¸µ ì…ë ¥ì‹œ ë¬´ì‹œ
 				{
-					GPIOG->ODR &= 0x0000;		//¸ğµç LED OFF
-					dst_floor = 4;		//¸ñÇ¥Ãş ¼³Á¤
-					LCD_SetTextColor(RGB_RED);	//±ÛÀÚ»ö : RED
-					LCD_DisplayText(2, 6, "4");		//¸ñÇ¥ Ãş Ç¥½Ã	
-					GPIOG->ODR |= 0x0010;		//¸ñÇ¥ Ãş LED ON
+					GPIOG->ODR &= 0x0000;		//ëª¨ë“  LED OFF
+					dst_floor = 4;		//ëª©í‘œì¸µ ì„¤ì •
+					LCD_SetTextColor(RGB_RED);	//ê¸€ììƒ‰ : RED
+					LCD_DisplayText(2, 6, "4");		//ëª©í‘œ ì¸µ í‘œì‹œ	
+					GPIOG->ODR |= 0x0010;		//ëª©í‘œ ì¸µ LED ON
 				}
 				break;
 			case 0xDF00 : 
-				BEEP();	//½ºÀ§Ä¡ ÀÔ·Â ½Ã ºÎÀú 1È¸
-				if(src_floor != 5)	//ÇöÀç Ãş°ú µ¿ÀÏÇÑ Ãş ÀÔ·Â½Ã ¹«½Ã
+				BEEP();	//ìŠ¤ìœ„ì¹˜ ì…ë ¥ ì‹œ ë¶€ì € 1íšŒ
+				if(src_floor != 5)	//í˜„ì¬ ì¸µê³¼ ë™ì¼í•œ ì¸µ ì…ë ¥ì‹œ ë¬´ì‹œ
 				{
-					GPIOG->ODR &= 0x0000;		//¸ğµç LED OFF
-					dst_floor = 5;		//¸ñÇ¥Ãş ¼³Á¤
-					LCD_SetTextColor(RGB_RED);	//±ÛÀÚ»ö : RED
-					LCD_DisplayText(2, 6, "5");		//¸ñÇ¥ Ãş Ç¥½Ã	
-					GPIOG->ODR |= 0x0020;		//¸ñÇ¥ Ãş LED ON
+					GPIOG->ODR &= 0x0000;		//ëª¨ë“  LED OFF
+					dst_floor = 5;		//ëª©í‘œì¸µ ì„¤ì •
+					LCD_SetTextColor(RGB_RED);	//ê¸€ììƒ‰ : RED
+					LCD_DisplayText(2, 6, "5");		//ëª©í‘œ ì¸µ í‘œì‹œ	
+					GPIOG->ODR |= 0x0020;		//ëª©í‘œ ì¸µ LED ON
 				}
 				break;
 			}
 	}	
 }
 
-/* EXTI (EXTI7(GPIOI.7, NAVI_DOWN), EXT15(GPIOH15, SW7)) ÃÊ±â ¼³Á¤  */
+/* EXTI (EXTI7(GPIOI.7, NAVI_DOWN), EXT15(GPIOH15, SW7)) ì´ˆê¸° ì„¤ì •  */
 void _EXTI_Init(void)
 {
 	RCC->AHB1ENR 	|= 0x0080;	// RCC_AHB1ENR GPIOH Enable
@@ -139,152 +139,152 @@ void _EXTI_Init(void)
 	
 	GPIOI->MODER &= ~0xC000;	// GPIOI 7 : Input mode (reset state)	
 
-	SYSCFG->EXTICR[1] |= 0x8000;	// EXTI7¿¡ ´ëÇÑ ¼Ò½º ÀÔ·ÂÀº GPIOI·Î ¼³Á¤
+	SYSCFG->EXTICR[1] |= 0x8000;	// EXTI7ì— ëŒ€í•œ ì†ŒìŠ¤ ì…ë ¥ì€ GPIOIë¡œ ì„¤ì •
 					// EXTI7 <- PI7 
-					// EXTICR2(EXTICR[1])¸¦ ÀÌ¿ë 
+					// EXTICR2(EXTICR[1])ë¥¼ ì´ìš© 
 					// reset value: 0x0000	
-	SYSCFG->EXTICR[3] |= 0x7000;	// EXTI15¿¡ ´ëÇÑ ¼Ò½º ÀÔ·ÂÀº GPIOH·Î ¼³Á¤
+	SYSCFG->EXTICR[3] |= 0x7000;	// EXTI15ì— ëŒ€í•œ ì†ŒìŠ¤ ì…ë ¥ì€ GPIOHë¡œ ì„¤ì •
 					// EXTI15 <- PH15 
-					// EXTICR4(EXTICR[3])¸¦ ÀÌ¿ë 
+					// EXTICR4(EXTICR[3])ë¥¼ ì´ìš© 
 					// reset value: 0x0000	
 	EXTI->FTSR |= 0x8080;		// EXTI7, 15: Falling Trigger Enable 
-	EXTI->IMR  |= 0x8080;		// EXTI7, 15 ÀÎÅÍ·´Æ® mask (Interrupt Enable) ¼³Á¤
+	EXTI->IMR  |= 0x8080;		// EXTI7, 15 ì¸í„°ëŸ½íŠ¸ mask (Interrupt Enable) ì„¤ì •
 		
 	NVIC->ISER[0] |= ( 1<<23  );		// Enable 'Global Interrupt EXTI 7'
 	NVIC->ISER[1] |= ( 1<<8  ); 			// Enable 'Global Interrupt EXTI 15'
-					// Vector table Position ÂüÁ¶
+					// Vector table Position ì°¸ì¡°
 	
 	NVIC->IP[23]= 0xE0;  	// EXTI9_5 vector : High Priority (14) 
 	NVIC->IP[40]= 0xF0;  	// EXTI15_10 vector : Low Priority (15)
 }
 
-/* EXTI5~9 ÀÎÅÍ·´Æ® ÇÚµé·¯(ISR: Interrupt Service Routine) */
+/* EXTI5~9 ì¸í„°ëŸ½íŠ¸ í•¸ë“¤ëŸ¬(ISR: Interrupt Service Routine) */
 void EXTI9_5_IRQHandler(void) 
 {	
-	if(EXTI->PR & 0x0080)					// EXTI7 Interrupt Pending(¹ß»ı) ¿©ºÎ
-	{															//NAVI_DOWN½ÃÀÇ µ¿ÀÛ
-		EXTI->PR |= 0x0080;						// Pending bit Clear (clear¸¦ ¾ÈÇÏ¸é ÀÎÅÍ·´Æ® ¼öÇàÈÄ ´Ù½Ã ÀÎÅÍ·´Æ® ¹ß»ı)
+	if(EXTI->PR & 0x0080)					// EXTI7 Interrupt Pending(ë°œìƒ) ì—¬ë¶€
+	{															//NAVI_DOWNì‹œì˜ ë™ì‘
+		EXTI->PR |= 0x0080;						// Pending bit Clear (clearë¥¼ ì•ˆí•˜ë©´ ì¸í„°ëŸ½íŠ¸ ìˆ˜í–‰í›„ ë‹¤ì‹œ ì¸í„°ëŸ½íŠ¸ ë°œìƒ)
 		if (src_floor != dst_floor)
 		{
-			LCD_SetTextColor(RGB_RED);	//±ÛÀÚ»ö : RED
-			LCD_DisplayText(1, 0, "P");		//Pause ¸ğµå Ç¥½Ã
-			BEEP();		//ºÎÀú 2È¸ 0.5ÃÊ °£°İÀ¸·Î ¹İº¹
+			LCD_SetTextColor(RGB_RED);	//ê¸€ììƒ‰ : RED
+			LCD_DisplayText(1, 0, "P");		//Pause ëª¨ë“œ í‘œì‹œ
+			BEEP();		//ë¶€ì € 2íšŒ 0.5ì´ˆ ê°„ê²©ìœ¼ë¡œ ë°˜ë³µ
 			DelayMS(500);
 			BEEP();
-			for(int i = 0; i < 3; i++)		//ºÎÀú 3È¸ 1ÃÊ °£°İÀ¸·Î ¹İº¹
+			for(int i = 0; i < 3; i++)		//ë¶€ì € 3íšŒ 1ì´ˆ ê°„ê²©ìœ¼ë¡œ ë°˜ë³µ
 			{
 				DelayMS(1000);
 				BEEP();
 			}
-			LCD_SetTextColor(RGB_RED);	//±ÛÀÚ»ö : RED
-			LCD_DisplayText(1, 0, "M");	//Moving ¸ğµå Ç¥½Ã
+			LCD_SetTextColor(RGB_RED);	//ê¸€ììƒ‰ : RED
+			LCD_DisplayText(1, 0, "M");	//Moving ëª¨ë“œ í‘œì‹œ
 		}
 		
 	}	
 }
 
-/* EXTI10~15 ÀÎÅÍ·´Æ® ÇÚµé·¯(ISR: Interrupt Service Routine) */
+/* EXTI10~15 ì¸í„°ëŸ½íŠ¸ í•¸ë“¤ëŸ¬(ISR: Interrupt Service Routine) */
 void EXTI15_10_IRQHandler(void)
 {
-	if(EXTI->PR & 0x8000)												// EXTI15 Interrupt Pending(¹ß»ı) ¿©ºÎ?
-	{																						//SW7 ÀÔ·Â½Ã µ¿ÀÛ
-		EXTI->PR |= 0x8000;													// Pending bit Clear (clear¸¦ ¾ÈÇÏ¸é ÀÎÅÍ·´Æ® ¼öÇàÈÄ ´Ù½Ã ÀÎÅÍ·´Æ® ¹ß»ı)
-		if(src_floor != dst_floor)		//ÇöÀç Ãş°ú ¸ñÇ¥ Ãş °°À» ¶§ ÀÔ·Â ¹«½Ã
+	if(EXTI->PR & 0x8000)												// EXTI15 Interrupt Pending(ë°œìƒ) ì—¬ë¶€?
+	{																						//SW7 ì…ë ¥ì‹œ ë™ì‘
+		EXTI->PR |= 0x8000;													// Pending bit Clear (clearë¥¼ ì•ˆí•˜ë©´ ì¸í„°ëŸ½íŠ¸ ìˆ˜í–‰í›„ ë‹¤ì‹œ ì¸í„°ëŸ½íŠ¸ ë°œìƒ)
+		if(src_floor != dst_floor)		//í˜„ì¬ ì¸µê³¼ ëª©í‘œ ì¸µ ê°™ì„ ë•Œ ì…ë ¥ ë¬´ì‹œ
 		{
 			GPIOG->ODR |= 0x0080;		//LED7 ON
-			LCD_SetTextColor(RGB_RED);		//±ÛÀÚ»ö : RED
-			LCD_DisplayText(1, 0, "M");		//Moving ¸ğµå Ç¥½Ã
-			BEEP();		//ºÎÀú 2È¸
+			LCD_SetTextColor(RGB_RED);		//ê¸€ììƒ‰ : RED
+			LCD_DisplayText(1, 0, "M");		//Moving ëª¨ë“œ í‘œì‹œ
+			BEEP();		//ë¶€ì € 2íšŒ
 			DelayMS(500);
 			BEEP();
-			if(src_floor<dst_floor)		//»ó½Â ½Ã
+			if(src_floor<dst_floor)		//ìƒìŠ¹ ì‹œ
 			{
-				LCD_SetTextColor(RGB_GREEN);	//±ÛÀÚ»ö : GREEN
-				LCD_DisplayText(1, 1, ">");		//»ó½Â ¹æÇâ Ç¥½Ã ¹®ÀÚ
-				for(int i = 0; i <= dst_floor-src_floor; i++)		//µ¿ÀÛ Bar ¿ìÃøÀ¸·Î 1ÃÊ °£°İÀ¸·Î Ä¿Áü
+				LCD_SetTextColor(RGB_GREEN);	//ê¸€ììƒ‰ : GREEN
+				LCD_DisplayText(1, 1, ">");		//ìƒìŠ¹ ë°©í–¥ í‘œì‹œ ë¬¸ì
+				for(int i = 0; i <= dst_floor-src_floor; i++)		//ë™ì‘ Bar ìš°ì¸¡ìœ¼ë¡œ 1ì´ˆ ê°„ê²©ìœ¼ë¡œ ì»¤ì§
 				{
 					BarDraw(src_floor, src_floor + i);		
 					DelayMS(1000);
 				}
 			}
-			else if(src_floor>dst_floor)		//ÇÏ°­ ½Ã
+			else if(src_floor>dst_floor)		//í•˜ê°• ì‹œ
 			{
-				LCD_SetTextColor(RGB_BLUE);	//±ÛÀÚ»ö : BLUE
-				LCD_DisplayText(1, 1, "<");		//ÇÏ°­ ¹æÇâ Ç¥½Ã ¹®ÀÚ
-				for(int i = 0; i <= src_floor - dst_floor; i++)		//µ¿ÀÛ Bar ÁÂÃøÀ¸·Î 1ÃÊ °£°İÀ¸·Î Ä¿Áü
+				LCD_SetTextColor(RGB_BLUE);	//ê¸€ììƒ‰ : BLUE
+				LCD_DisplayText(1, 1, "<");		//í•˜ê°• ë°©í–¥ í‘œì‹œ ë¬¸ì
+				for(int i = 0; i <= src_floor - dst_floor; i++)		//ë™ì‘ Bar ì¢Œì¸¡ìœ¼ë¡œ 1ì´ˆ ê°„ê²©ìœ¼ë¡œ ì»¤ì§
 				{
 					BarDraw(src_floor, src_floor-i);
 					DelayMS(1000);
 				}
 			}
-			if(dst_floor == 0)		//¸ñÇ¥Ãş BÀÏ ¶§ BNo¿¡ +1
+			if(dst_floor == 0)		//ëª©í‘œì¸µ Bì¼ ë•Œ BNoì— +1
 			{
 				BNo++;
-				if(BNo > 9)		//¸¸¾à BNo 10ÀÌ»óÀÏ ¶§ 0À¸·Î ÃÊ±âÈ­
+				if(BNo > 9)		//ë§Œì•½ BNo 10ì´ìƒì¼ ë•Œ 0ìœ¼ë¡œ ì´ˆê¸°í™”
 					BNo = 0;
-				Fram_Write(605, BNo);		//BNo°ª FRAM¿¡ ÀúÀå
+				Fram_Write(605, BNo);		//BNoê°’ FRAMì— ì €ì¥
 			}	
-			if(dst_floor == 5)		//¸ñÇ¥Ãş 5ÀÏ ¶§ TNo¿¡ +1
+			if(dst_floor == 5)		//ëª©í‘œì¸µ 5ì¼ ë•Œ TNoì— +1
 			{
 				TNo++;		
-				if(TNo > 9)		//¸¸¾à TNo 10ÀÌ»óÀÏ ¶§ 0À¸·Î ÃÊ±âÈ­
+				if(TNo > 9)		//ë§Œì•½ TNo 10ì´ìƒì¼ ë•Œ 0ìœ¼ë¡œ ì´ˆê¸°í™”
 					TNo = 0;
-				Fram_Write(606, TNo);		//TNo°ª FRAM¿¡ ÀúÀå
+				Fram_Write(606, TNo);		//TNoê°’ FRAMì— ì €ì¥
 			}
-			LCD_SetTextColor(RGB_RED);	//±ÛÀÚ»ö : RED
-			LCD_DisplayChar(1, 7, BNo + '0'); 	//BNo°ª Ç¥½Ã
-			LCD_DisplayChar(1, 13, TNo + '0'); 	//5No°ª Ç¥½Ã	
-			for(int i = 0; i < 3; i++)	//ºÎÀú 3¹ø ¹İº¹
+			LCD_SetTextColor(RGB_RED);	//ê¸€ììƒ‰ : RED
+			LCD_DisplayChar(1, 7, BNo + '0'); 	//BNoê°’ í‘œì‹œ
+			LCD_DisplayChar(1, 13, TNo + '0'); 	//5Noê°’ í‘œì‹œ	
+			for(int i = 0; i < 3; i++)	//ë¶€ì € 3ë²ˆ ë°˜ë³µ
 			{
 				BEEP();
 				DelayMS(1000);
 			}
-			src_floor = dst_floor;	//ÇöÀç Ãş°ú ¸ñÇ¥ Ãş ÀÏÄ¡
-			LCD_DisplayText(1, 0, "S ");	//Stop ¸ğµå Ç¥½Ã, ºÎµîÈ£ ÃÊ±âÈ­
+			src_floor = dst_floor;	//í˜„ì¬ ì¸µê³¼ ëª©í‘œ ì¸µ ì¼ì¹˜
+			LCD_DisplayText(1, 0, "S ");	//Stop ëª¨ë“œ í‘œì‹œ, ë¶€ë“±í˜¸ ì´ˆê¸°í™”
 			GPIOG->ODR &= ~0x0080;	//LED7 OFF
 		}
 	}
 }
 
-void BarDraw(int start, int finish)	//ÀÌµ¿ÇÏ´Â Ãş¿¡ µû¶ó ¹Ù¸¦ ´Ã¸®´Â ÇÔ¼ö
+void BarDraw(int start, int finish)	//ì´ë™í•˜ëŠ” ì¸µì— ë”°ë¼ ë°”ë¥¼ ëŠ˜ë¦¬ëŠ” í•¨ìˆ˜
 {
-	LCD_SetBrushColor(RGB_YELLOW);	//ºê·¯½¬»ö : YELLOW
-	LCD_DrawFillRect(0, 40, 190, 4); 	//±âÁ¸ ¹Ù »èÁ¦
-	if(finish >= start && dst_floor > src_floor)	//¸ñÇ¥ÃşÀÌ ÇöÀç Ãşº¸´Ù ³ôÀ» ¶§(»ó½Â)
+	LCD_SetBrushColor(RGB_YELLOW);	//ë¸ŒëŸ¬ì‰¬ìƒ‰ : YELLOW
+	LCD_DrawFillRect(0, 40, 190, 4); 	//ê¸°ì¡´ ë°” ì‚­ì œ
+	if(finish >= start && dst_floor > src_floor)	//ëª©í‘œì¸µì´ í˜„ì¬ ì¸µë³´ë‹¤ ë†’ì„ ë•Œ(ìƒìŠ¹)
 	{
-		LCD_SetBrushColor(RGB_GREEN);	//ºê·¯½¬»ö : GREEN
-		LCD_DrawFillRect(64+16*start, 40, 8+16*(finish-start), 4);		//½ÃÀÛÃş°ú ¸ñÇ¥ÃşÀ¸·Î ¹Ù ±æÀÌ Á¶Àı 
+		LCD_SetBrushColor(RGB_GREEN);	//ë¸ŒëŸ¬ì‰¬ìƒ‰ : GREEN
+		LCD_DrawFillRect(64+16*start, 40, 8+16*(finish-start), 4);		//ì‹œì‘ì¸µê³¼ ëª©í‘œì¸µìœ¼ë¡œ ë°” ê¸¸ì´ ì¡°ì ˆ 
 	}
-	else if(finish <= start && dst_floor < src_floor)	//¸ñÇ¥ÃşÀÌ ÇöÀç Ãşº¸´Ù ³·À» ¶§(ÇÏ°­)
+	else if(finish <= start && dst_floor < src_floor)	//ëª©í‘œì¸µì´ í˜„ì¬ ì¸µë³´ë‹¤ ë‚®ì„ ë•Œ(í•˜ê°•)
 	{
-		LCD_SetBrushColor(RGB_BLUE);		//ºê·¯½¬»ö : BLUE
-		LCD_DrawFillRect(64+16*finish, 40, 8 + 16*(start-finish), 4);		//½ÃÀÛÃş°ú ¸ñÇ¥ÃşÀ¸·Î ¹Ù ±æÀÌ Á¶Àı 
+		LCD_SetBrushColor(RGB_BLUE);		//ë¸ŒëŸ¬ì‰¬ìƒ‰ : BLUE
+		LCD_DrawFillRect(64+16*finish, 40, 8 + 16*(start-finish), 4);		//ì‹œì‘ì¸µê³¼ ëª©í‘œì¸µìœ¼ë¡œ ë°” ê¸¸ì´ ì¡°ì ˆ 
 	}
 }
 
-/* GLCD ÃÊ±âÈ­¸é Ç¥½Ã */
+/* GLCD ì´ˆê¸°í™”ë©´ í‘œì‹œ */
 void DisplayInitScreen(void)
 {
-	LCD_Clear(RGB_YELLOW);	// È­¸é Å¬¸®¾î
-	LCD_SetFont(&Gulim8);		// ÆùÆ® : ±¼¸² 8
-	LCD_SetBackColor(RGB_YELLOW);	// ±ÛÀÚ¹è°æ»ö : YELLOW
-	LCD_SetTextColor(RGB_BLACK);	// ±ÛÀÚ»ö : Black
+	LCD_Clear(RGB_YELLOW);	// í™”ë©´ í´ë¦¬ì–´
+	LCD_SetFont(&Gulim8);		// í°íŠ¸ : êµ´ë¦¼ 8
+	LCD_SetBackColor(RGB_YELLOW);	// ê¸€ìë°°ê²½ìƒ‰ : YELLOW
+	LCD_SetTextColor(RGB_BLACK);	// ê¸€ììƒ‰ : Black
 	LCD_DisplayText(0, 0, "ELV: 2022130026 LJH");  	// Title
-	LCD_DisplayText(1, 3, "BNO:  5NO:");	//BNo, 5No °ª Ç¥½Ã ¹è°æ 
-	LCD_DisplayText(2, 3, "FL:  B 1 2 3 4 5");	//Ãş Ç¥½Ã ¹è°æ 
-	LCD_SetTextColor(RGB_RED);	//±ÛÀÚ»ö : RED
-	LCD_DisplayText(1, 0, "S");	//ÃÊ±â Stop ¸ğµå Ç¥½Ã
-	LCD_DisplayText(2, 6, "1");	//ÃÊ±â 1Ãş ¼³Á¤
-	LCD_DisplayChar(1, 7, BNo + '0');	//BNo ÇöÀç °ª Ç¥½Ã
-	LCD_DisplayChar(1, 13, TNo + '0');	//5No ÇöÀç °ª Ç¥½Ã 
-	LCD_SetBrushColor(RGB_GREEN);	//ºê·¯½¬»ö : GREEN
-	LCD_DrawFillRect(80, 40, 8, 4); 	//1 ¾Æ·¡¿¡ ÃÊ·Ï»ö ¹Ù »ı¼º
+	LCD_DisplayText(1, 3, "BNO:  5NO:");	//BNo, 5No ê°’ í‘œì‹œ ë°°ê²½ 
+	LCD_DisplayText(2, 3, "FL:  B 1 2 3 4 5");	//ì¸µ í‘œì‹œ ë°°ê²½ 
+	LCD_SetTextColor(RGB_RED);	//ê¸€ììƒ‰ : RED
+	LCD_DisplayText(1, 0, "S");	//ì´ˆê¸° Stop ëª¨ë“œ í‘œì‹œ
+	LCD_DisplayText(2, 6, "1");	//ì´ˆê¸° 1ì¸µ ì„¤ì •
+	LCD_DisplayChar(1, 7, BNo + '0');	//BNo í˜„ì¬ ê°’ í‘œì‹œ
+	LCD_DisplayChar(1, 13, TNo + '0');	//5No í˜„ì¬ ê°’ í‘œì‹œ 
+	LCD_SetBrushColor(RGB_GREEN);	//ë¸ŒëŸ¬ì‰¬ìƒ‰ : GREEN
+	LCD_DrawFillRect(80, 40, 8, 4); 	//1 ì•„ë˜ì— ì´ˆë¡ìƒ‰ ë°” ìƒì„±
 }
 
-/* GPIO (GPIOG(LED), GPIOH(Switch), GPIOF(Buzzer)) ÃÊ±â ¼³Á¤	*/
+/* GPIO (GPIOG(LED), GPIOH(Switch), GPIOF(Buzzer)) ì´ˆê¸° ì„¤ì •	*/
 void _GPIO_Init(void)
 {
-	// LED (GPIO G) ¼³Á¤
+	// LED (GPIO G) ì„¤ì •
 	RCC->AHB1ENR	|=  0x00000040;		// RCC_AHB1ENR : GPIOG(bit#6) Enable							
 	GPIOG->MODER &= 0xFFFF0000;		// GPIOG 0~7 : Clear (0b00)			
 	GPIOG->MODER |=  0x00005555;		// GPIOG 0~7 : Output mode (0b01)						
@@ -292,12 +292,12 @@ void _GPIO_Init(void)
 	GPIOG->OSPEEDR &= ~0x0000FFFF;	// GPIOG 0~7 : Clear (0b00)		 	
 	GPIOG->OSPEEDR |=  0x00005555;	// GPIOG 0~7 : Output speed 25MHZ Medium speed 
     
-	// SW (GPIO H) ¼³Á¤ 
+	// SW (GPIO H) ì„¤ì • 
 	RCC->AHB1ENR	|=  0x00000080;		// RCC_AHB1ENR : GPIOH(bit#7) Enable							
 	GPIOH->MODER &= ~0xFFFF0000;	// GPIOH 8~15 : Input mode (reset state)				
 	GPIOH->PUPDR &= ~0xFFFF0000;		// GPIOH 8~15 : Floating input (No Pull-up, pull-down) :reset state
 
-	// Buzzer (GPIO F) ¼³Á¤ 
+	// Buzzer (GPIO F) ì„¤ì • 
 	RCC->AHB1ENR	|=  0x00000020; 		// RCC_AHB1ENR : GPIOF(bit#5) Enable							
 	GPIOF->MODER 	&= ~0x000C0000;	// GPIOF 9 : Clear (0b00)
 	GPIOF->MODER 	|=    0x00040000;	// GPIOF 9 : Output mode (0b01)						
@@ -306,31 +306,31 @@ void _GPIO_Init(void)
  	GPIOF->OSPEEDR |=  0x00040000;		// GPIOF 9 : Output speed 25MHZ Medium speed 
 }		
 
-/* Switch array(key: SW0 - SW7)Áß switch ÀÔ·Â¿©ºÎ¿Í ¾î¶² switch°¡ ÀÔ·ÂµÇ¾ú´ÂÁöÀÇ Á¤º¸¸¦ returnÇÏ´Â ÇÔ¼ö  */ 
-/* Ãß°¡·Î ÇÑ¹ø ´©¸¥ swtich¿¡ ¼ÕÀ» ¶¼Áö ¾Ê°í °è¼Ó(?) ´©¸£°í ÀÖ´õ¶óµµ ÇÑ¹ø ´©¸¥ °ÍÀ¸·Î ÆÇ´ÜÇÏ´Â ±â´ÉÀÌ ÀÖÀ½ */ 
-uint8_t key_flag = 0;	// Switch ÀÔ·Â(pressed) ¿©ºÎ¸¦ ÀúÀåÇÏ´Â º¯¼ö, '1': ÀÔ·Â(pressed)
+/* Switch array(key: SW0 - SW7)ì¤‘ switch ì…ë ¥ì—¬ë¶€ì™€ ì–´ë–¤ switchê°€ ì…ë ¥ë˜ì—ˆëŠ”ì§€ì˜ ì •ë³´ë¥¼ returní•˜ëŠ” í•¨ìˆ˜  */ 
+/* ì¶”ê°€ë¡œ í•œë²ˆ ëˆ„ë¥¸ swtichì— ì†ì„ ë–¼ì§€ ì•Šê³  ê³„ì†(?) ëˆ„ë¥´ê³  ìˆë”ë¼ë„ í•œë²ˆ ëˆ„ë¥¸ ê²ƒìœ¼ë¡œ íŒë‹¨í•˜ëŠ” ê¸°ëŠ¥ì´ ìˆìŒ */ 
+uint8_t key_flag = 0;	// Switch ì…ë ¥(pressed) ì—¬ë¶€ë¥¼ ì €ì¥í•˜ëŠ” ë³€ìˆ˜, '1': ì…ë ¥(pressed)
 uint16_t KEY_Scan(void)	 
 { 
-	uint16_t key;	// Switch°¡ ¿¬°áµÇ¾î ÀÖ´Â PORTHÀÇ 8~15¹øpin(IDRÀÇ 8~15¹ø ºñÆ®)À¸·Î ºÎÅÍ µé¾î¾î´Â input°ªÀ» ÀúÀå
-				// input°ª '0': ÇØ´ç switch°¡ ´­¸², '1': ´­¸®Áö ¾ÊÀ½
+	uint16_t key;	// Switchê°€ ì—°ê²°ë˜ì–´ ìˆëŠ” PORTHì˜ 8~15ë²ˆpin(IDRì˜ 8~15ë²ˆ ë¹„íŠ¸)ìœ¼ë¡œ ë¶€í„° ë“¤ì–´ì–´ëŠ” inputê°’ì„ ì €ì¥
+				// inputê°’ '0': í•´ë‹¹ switchê°€ ëˆŒë¦¼, '1': ëˆŒë¦¬ì§€ ì•ŠìŒ
 	key = GPIOH->IDR & 0xFF00;	// 0xFF00(MASK) :
  
 // Any switch pressed ?
 	if (key == 0xFF00)	// TRUE: No switch is pressed
-	{	if (key_flag == 0)		// ¾î¶² switchµµ ´©¸£Áö ¾ÊÀº »óÅÂ
-			return key;		// 0xFF00 À» return 
-		else				// ¾î¶² switch°¡ ´­·ÁÁ³´Ù°¡ ¼ÕÀ» ¶¾ Á÷ÈÄ »óÅÂ
-		{	DelayMS(2);		// switchÀÇ ´©¸¥ »óÅÂ¿¡¼­ ÇØÁ¦µÇ¾úÀ» °æ¿ì¿¡ debounce Çö»ó(switch ³»ºÎÀÇ ½ºÇÁ¸µ Åº¼ºÀ¸·Î ÀÎÇÑ Çö»ó)À» °¨¼âÇÏ±â À§ÇÑ delay time
-			key_flag = 0;	// ´­·ÁÁø switch°¡ ¾ø´Ù´Â »óÅÂ¸¦ ÀúÀå
-			return key;		// 0xFF00 À» return 
+	{	if (key_flag == 0)		// ì–´ë–¤ switchë„ ëˆ„ë¥´ì§€ ì•Šì€ ìƒíƒœ
+			return key;		// 0xFF00 ì„ return 
+		else				// ì–´ë–¤ switchê°€ ëˆŒë ¤ì¡Œë‹¤ê°€ ì†ì„ ë—€ ì§í›„ ìƒíƒœ
+		{	DelayMS(2);		// switchì˜ ëˆ„ë¥¸ ìƒíƒœì—ì„œ í•´ì œë˜ì—ˆì„ ê²½ìš°ì— debounce í˜„ìƒ(switch ë‚´ë¶€ì˜ ìŠ¤í”„ë§ íƒ„ì„±ìœ¼ë¡œ ì¸í•œ í˜„ìƒ)ì„ ê°ì‡„í•˜ê¸° ìœ„í•œ delay time
+			key_flag = 0;	// ëˆŒë ¤ì§„ switchê°€ ì—†ë‹¤ëŠ” ìƒíƒœë¥¼ ì €ì¥
+			return key;		// 0xFF00 ì„ return 
 		}
 	}
 	else				// FALSE: Some switch are pressed
-	{	if (key_flag != 0)		// key_flag=1: ÀÌ¹Ì ¾î¶² switch°¡ ÀÔ·ÂµÈ »óÅÂ¸¦ ÀÇ¹Ì
-			return 0xFF00;	// ½ÇÁ¦·Î ¾î¶² switch°¡ ´­·ÁÁö°í ÀÖ´Â »óÅÂÀÓ¿¡µµ ºÒ±¸ÇÏ°í, ÀÔ·ÂµÈ switch°¡ ¾ø´Ù°í return (¼ÕÀ» ¶¼Áö ¾ÊÀ¸¸é ÇÑ ¹ø ´©¸¥ °ÍÀ¸·Î °£ÁÖÇÏÁö À§ÇØ¼­)
-		else				// key_flag=0: ÀÌ ¹®Àå½ÇÇàÀü±îÁö ¾î¶² switchµµ ´­·ÁÁöÁö ¾Ê¾Ò°í, »õ·Î¿î switch°¡ ¹æ±İ ´­·ÁÁø »óÅÂÀÓÀ» ÀÇ¹Ì
-		{	key_flag = 1;	// ¾î¶² switch°¡ »õ·Ó°Ô ´­·ÁÁø »óÅÂÀÓÀ» ÀúÀå
- 			return key;		// ÇöÀçÀÇ key »óÅÂ( IDR.8~15 ) Á¤º¸¸¦ return 
+	{	if (key_flag != 0)		// key_flag=1: ì´ë¯¸ ì–´ë–¤ switchê°€ ì…ë ¥ëœ ìƒíƒœë¥¼ ì˜ë¯¸
+			return 0xFF00;	// ì‹¤ì œë¡œ ì–´ë–¤ switchê°€ ëˆŒë ¤ì§€ê³  ìˆëŠ” ìƒíƒœì„ì—ë„ ë¶ˆêµ¬í•˜ê³ , ì…ë ¥ëœ switchê°€ ì—†ë‹¤ê³  return (ì†ì„ ë–¼ì§€ ì•Šìœ¼ë©´ í•œ ë²ˆ ëˆ„ë¥¸ ê²ƒìœ¼ë¡œ ê°„ì£¼í•˜ì§€ ìœ„í•´ì„œ)
+		else				// key_flag=0: ì´ ë¬¸ì¥ì‹¤í–‰ì „ê¹Œì§€ ì–´ë–¤ switchë„ ëˆŒë ¤ì§€ì§€ ì•Šì•˜ê³ , ìƒˆë¡œìš´ switchê°€ ë°©ê¸ˆ ëˆŒë ¤ì§„ ìƒíƒœì„ì„ ì˜ë¯¸
+		{	key_flag = 1;	// ì–´ë–¤ switchê°€ ìƒˆë¡­ê²Œ ëˆŒë ¤ì§„ ìƒíƒœì„ì„ ì €ì¥
+ 			return key;		// í˜„ì¬ì˜ key ìƒíƒœ( IDR.8~15 ) ì •ë³´ë¥¼ return 
 		}
 	}
 }
