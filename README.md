@@ -1,4 +1,4 @@
-# MCU_Homwork
+# MCU_Homework
 
 마이컴응용 수업에서 STM32F407 키트로 수행한 C 레지스터 프로그래밍 과제 모음입니다.
 
