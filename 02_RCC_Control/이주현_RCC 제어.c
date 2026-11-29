@@ -201,7 +201,7 @@ void DisplayInitScreen(void)
 	LCD_SetFont(&Gulim8);			// 폰트 : 굴림 8
 	LCD_SetBackColor(RGB_YELLOW);	// 글자배경색 : Yellow
 	LCD_SetTextColor(RGB_BLACK);	// 글자색 : Black
-	LCD_DisplayText(0,0,"RCC:2022130026 LJH");	// Title
+	LCD_DisplayText(0,0,"RCC:XXXXXXXXXX LJH");	// Title
 
 	LCD_SetBackColor(RGB_WHITE);	//글자배경색 : White
  	LCD_DisplayText(1,0,"SW3:");		//SW3에 대한 Title

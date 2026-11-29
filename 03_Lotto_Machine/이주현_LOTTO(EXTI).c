@@ -224,7 +224,7 @@ void DisplayInitScreen(void)
 	LCD_SetFont(&Gulim7);		// 폰트 : 굴림 7
 	LCD_SetBackColor(RGB_YELLOW);	// 글자배경색 : YELLOW
 	LCD_SetTextColor(RGB_BLACK);	// 글자색 : Black
-	LCD_DisplayText(0,0,"Lotto 2022130026 LJH");  	// Title
+	LCD_DisplayText(0,0,"Lotto XXXXXXXXXX LJH");  	// Title
 	LCD_SetBackColor(RGB_WHITE);		//글자배경색 : WHITE
 	LCD_DisplayText(1,0,"MACHINE:    (EXTI  )");	//머신값 표시 배경 
 	LCD_SetTextColor(RGB_RED);	//글자색 : RED

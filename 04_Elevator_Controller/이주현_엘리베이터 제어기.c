@@ -269,7 +269,7 @@ void DisplayInitScreen(void)
 	LCD_SetFont(&Gulim8);		// 폰트 : 굴림 8
 	LCD_SetBackColor(RGB_YELLOW);	// 글자배경색 : YELLOW
 	LCD_SetTextColor(RGB_BLACK);	// 글자색 : Black
-	LCD_DisplayText(0, 0, "ELV: 2022130026 LJH");  	// Title
+	LCD_DisplayText(0, 0, "ELV: XXXXXXXXXX LJH");  	// Title
 	LCD_DisplayText(1, 3, "BNO:  5NO:");	//BNo, 5No 값 표시 배경 
 	LCD_DisplayText(2, 3, "FL:  B 1 2 3 4 5");	//층 표시 배경 
 	LCD_SetTextColor(RGB_RED);	//글자색 : RED
